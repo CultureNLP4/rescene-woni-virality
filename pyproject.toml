@@ -1,0 +1,13 @@
+[project]
+name = "rescene-woni-virality"
+version = "0.1.0"
+description = "유튜브 댓글을 통한 아이돌 인지도 확산 과정 분석: 리센느(RESCENE) 원이 사례"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "google-api-python-client>=2.200.0",
+    "openai>=3.15.0",
+    "pandas>=3.0.6",
+    "python-dotenv>=1.2.3",
+    "tqdm>=4.70.1",
+]

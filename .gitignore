@@ -1,0 +1,19 @@
+# 임시 파일
+/tmp/
+
+# 환경 변수 (API 키 등)
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# OS / 에디터
+.DS_Store
+.vscode/
+.idea/
