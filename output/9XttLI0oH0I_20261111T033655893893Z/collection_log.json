@@ -1,0 +1,22 @@
+{
+  "mode": "LIVE_API",
+  "video_id": "9XttLI0oH0I",
+  "title": "RESCENE (리센느) ‘LOVE ATTACK’ Official MV",
+  "channel_title": "RESCENE",
+  "channel_id": "UCtKtCiaWRz-d3EZn2xd1mdA",
+  "video_published_at": "2024-08-27T09:00:06Z",
+  "order": "time",
+  "scope": "top_level_only",
+  "max_pages": 483,
+  "page_size": 100,
+  "comment_date_filter": null,
+  "pages_requested": 127,
+  "pages_received": 127,
+  "received_items": 12700,
+  "duplicates_skipped": 0,
+  "stop_reason": "no_next_page",
+  "has_more": false,
+  "error": null,
+  "collected_at": "2026-11-11T03:36:23.585725+00:00",
+  "saved_rows": 12700
+}

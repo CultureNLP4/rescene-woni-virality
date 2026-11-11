@@ -1,0 +1,22 @@
+{
+  "mode": "LIVE_API",
+  "video_id": "0MDOY5m-Xa4",
+  "title": "현대차도 모르는데 운전을 어떻게 해",
+  "channel_title": "스튜디오ㅋㅇㅋ",
+  "channel_id": "UCpTlj6pukpEPvPnC1PGo9uw",
+  "video_published_at": "2025-08-15T11:00:02Z",
+  "order": "time",
+  "scope": "top_level_only",
+  "max_pages": 483,
+  "page_size": 100,
+  "comment_date_filter": null,
+  "pages_requested": 15,
+  "pages_received": 15,
+  "received_items": 1419,
+  "duplicates_skipped": 1,
+  "stop_reason": "no_next_page",
+  "has_more": false,
+  "error": null,
+  "collected_at": "2026-11-11T03:13:21.151104+00:00",
+  "saved_rows": 1418
+}

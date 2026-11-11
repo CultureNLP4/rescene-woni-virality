@@ -1,0 +1,22 @@
+{
+  "mode": "LIVE_API",
+  "video_id": "Wv-ubQ-WLVE",
+  "title": "'선거 이겨야 돼' 조급한 트럼프..\"한국이 이상하네\" 독촉 #뉴스다 / JTBC News",
+  "channel_title": "JTBC News",
+  "channel_id": "UCsU-I-vHLiaMfV_ceaYz5rQ",
+  "video_published_at": "2026-09-17T02:26:45Z",
+  "order": "time",
+  "scope": "top_level_only",
+  "max_pages": 10,
+  "page_size": 100,
+  "comment_date_filter": null,
+  "pages_requested": 10,
+  "pages_received": 10,
+  "received_items": 1000,
+  "duplicates_skipped": 0,
+  "stop_reason": "page_limit",
+  "has_more": true,
+  "error": null,
+  "collected_at": "2026-09-17T23:23:19.223136+00:00",
+  "saved_rows": 1000
+}
