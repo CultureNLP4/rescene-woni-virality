@@ -1,0 +1,22 @@
+{
+  "mode": "LIVE_API",
+  "video_id": "paJ8svJ1IoE",
+  "title": "원이, 편안함에 이르렀나 l 나의연수아저씨 졸업식",
+  "channel_title": "스튜디오ㅋㅇㅋ",
+  "channel_id": "UCpTlj6pukpEPvPnC1PGo9uw",
+  "video_published_at": "2026-07-03T11:00:35Z",
+  "order": "time",
+  "scope": "top_level_only",
+  "max_pages": 500,
+  "page_size": 100,
+  "comment_date_filter": null,
+  "pages_requested": 79,
+  "pages_received": 79,
+  "received_items": 7840,
+  "duplicates_skipped": 1,
+  "stop_reason": "no_next_page",
+  "has_more": false,
+  "error": null,
+  "collected_at": "2026-11-15T10:44:33.347360+00:00",
+  "saved_rows": 7839
+}

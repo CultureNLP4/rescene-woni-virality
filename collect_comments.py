@@ -3,6 +3,7 @@
 """
 import argparse
 import csv
+import hashlib
 import json
 import os
 import re
@@ -11,7 +12,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 BASE = Path(__file__).resolve().parent
-COLUMNS = ["video_id", "comment_id", "text_raw", "published_at",
+COLUMNS = ["video_id", "comment_id", "author_hash", "text_raw", "published_at",
            "like_count", "reply_count", "collected_at"]
 
 
@@ -64,9 +65,12 @@ def parse_comment(item, video_id, collected_at):
     """중첩 딕셔너리에서 CSV 한 행에 필요한 값만 선택한다."""
     top = item["snippet"]["topLevelComment"]
     comment = top["snippet"]
+    author_id = comment.get("authorChannelId", {}).get("value", "")
+    author_hash = hashlib.sha256(author_id.encode("utf-8")).hexdigest()[:16] if author_id else ""
     return {
         "video_id": video_id,
         "comment_id": top["id"],
+        "author_hash": author_hash,
         "text_raw": comment["textDisplay"],
         "published_at": comment["publishedAt"],
         "like_count": comment["likeCount"],

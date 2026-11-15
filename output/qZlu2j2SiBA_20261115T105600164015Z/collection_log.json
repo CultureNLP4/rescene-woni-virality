@@ -1,0 +1,22 @@
+{
+  "mode": "LIVE_API",
+  "video_id": "qZlu2j2SiBA",
+  "title": "RESCENE (리센느) 'Pretty Girl' Special Video",
+  "channel_title": "RESCENE",
+  "channel_id": "UCtKtCiaWRz-d3EZn2xd1mdA",
+  "video_published_at": "2026-07-08T08:59:55Z",
+  "order": "time",
+  "scope": "top_level_only",
+  "max_pages": 500,
+  "page_size": 100,
+  "comment_date_filter": null,
+  "pages_requested": 173,
+  "pages_received": 173,
+  "received_items": 17262,
+  "duplicates_skipped": 0,
+  "stop_reason": "no_next_page",
+  "has_more": false,
+  "error": null,
+  "collected_at": "2026-11-15T10:55:00.802514+00:00",
+  "saved_rows": 17262
+}

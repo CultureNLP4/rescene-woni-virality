@@ -1,0 +1,22 @@
+{
+  "mode": "LIVE_API",
+  "video_id": "lSxqQYipZoU",
+  "title": "선민 삼촌과 콩나물 국밥",
+  "channel_title": "안녕하세요원이입니다잘부탁드립니다",
+  "channel_id": "UCWpY0eSJtyO-qNAPbKFRSSg",
+  "video_published_at": "2026-02-05T10:01:16Z",
+  "order": "time",
+  "scope": "top_level_only",
+  "max_pages": 500,
+  "page_size": 100,
+  "comment_date_filter": null,
+  "pages_requested": 28,
+  "pages_received": 28,
+  "received_items": 2795,
+  "duplicates_skipped": 1,
+  "stop_reason": "no_next_page",
+  "has_more": false,
+  "error": null,
+  "collected_at": "2026-11-15T10:47:22.486467+00:00",
+  "saved_rows": 2794
+}
