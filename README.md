@@ -56,7 +56,8 @@ python preprocess.py --add-norm # 기존 결과에 text_norm 열만 추가·갱�
 # 3. 분석 (표준 라이브러리만 사용)
 python rescene_analysis.py data/processed
 python rescene_analysis.py data/processed --sample team_sample.csv   # 라벨링용 표본 생성
-python h2_h4_analysis.py        # H2·H4 검증 → results/*.csv
+python h1_analysis.py           # H1 검증 → results/h1_*.csv
+python h2_h4_analysis.py        # H2·H4 검증 → results/h2_*.csv, h4_*.csv
 ```
 
 수집한 `comments.csv`는 `data/raw/<키>comments.csv`로 복사한 뒤 전처리합니다.
@@ -89,6 +90,7 @@ python h2_h4_analysis.py        # H2·H4 검증 → results/*.csv
 | `collect_comments.py` | 유튜브 최상위 댓글 수집 |
 | `preprocess.py` | 전처리 (`data/raw` → `data/processed`) |
 | `rescene_analysis.py` | 가설 탐색 분석 (작성자 선후 관계, H1–H4 건수, 특징 어휘, 라벨링 표본) |
+| `h1_analysis.py` | H1(신규 이용자 표현 7유형 비율, A vs B 검정) 검증, 결과는 `results/` |
 | `h2_h4_analysis.py` | H2(관심 확산 패턴)·H4(광고 콘텐츠 언급 비율) 검증, 결과는 `results/` |
 | `csv_to_xlsx.py` | 수집한 `comments.csv`를 엑셀로 변환 |
 | `upload_supabase.py`, `setup_tables.sql` | 수업용 Supabase `lab_*` 테이블 업로드 (분석에는 사용 안 함) |
