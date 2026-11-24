@@ -1,0 +1,104 @@
+[1회차] 대상 20717건 / 완료 358건 / 남은 20359건 (모델 gpt-6.2-sol, 묶음 20, 동시 요청 10)
+  200/20359  {'ok': 200}  5.8건/초  남은 시간 약 58분
+  400/20359  {'ok': 400}  7.8건/초  남은 시간 약 42분
+  600/20359  {'ok': 600}  8.4건/초  남은 시간 약 39분
+  800/20359  {'ok': 800}  9.1건/초  남은 시간 약 36분
+  1000/20359  {'ok': 1000}  9.3건/초  남은 시간 약 35분
+  1200/20359  {'ok': 1200}  9.7건/초  남은 시간 약 33분
+  1400/20359  {'ok': 1400}  10.0건/초  남은 시간 약 32분
+  1600/20359  {'ok': 1600}  10.0건/초  남은 시간 약 31분
+  1800/20359  {'ok': 1800}  10.2건/초  남은 시간 약 30분
+  2000/20359  {'ok': 2000}  10.3건/초  남은 시간 약 30분
+  2200/20359  {'ok': 2200}  10.2건/초  남은 시간 약 30분
+  2400/20359  {'ok': 2400}  10.3건/초  남은 시간 약 29분
+  2600/20359  {'ok': 2600}  10.4건/초  남은 시간 약 28분
+  2800/20359  {'ok': 2800}  10.5건/초  남은 시간 약 28분
+  3000/20359  {'ok': 3000}  10.5건/초  남은 시간 약 28분
+  3200/20359  {'ok': 3180, 'invalid_json': 20}  10.6건/초  남은 시간 약 27분
+  3400/20359  {'ok': 3380, 'invalid_json': 20}  10.6건/초  남은 시간 약 27분
+  3600/20359  {'ok': 3580, 'invalid_json': 20}  10.7건/초  남은 시간 약 26분
+  3800/20359  {'ok': 3780, 'invalid_json': 20}  10.8건/초  남은 시간 약 26분
+  4000/20359  {'ok': 3980, 'invalid_json': 20}  10.8건/초  남은 시간 약 25분
+  4200/20359  {'ok': 4180, 'invalid_json': 20}  10.9건/초  남은 시간 약 25분
+  4400/20359  {'ok': 4380, 'invalid_json': 20}  10.9건/초  남은 시간 약 24분
+  4600/20359  {'ok': 4580, 'invalid_json': 20}  11.0건/초  남은 시간 약 24분
+  4800/20359  {'ok': 4780, 'invalid_json': 20}  11.0건/초  남은 시간 약 24분
+  5000/20359  {'ok': 4980, 'invalid_json': 20}  11.0건/초  남은 시간 약 23분
+  5200/20359  {'ok': 5180, 'invalid_json': 20}  11.0건/초  남은 시간 약 23분
+  5400/20359  {'ok': 5380, 'invalid_json': 20}  11.0건/초  남은 시간 약 23분
+  5600/20359  {'ok': 5580, 'invalid_json': 20}  11.1건/초  남은 시간 약 22분
+  5800/20359  {'ok': 5780, 'invalid_json': 20}  11.1건/초  남은 시간 약 22분
+  6000/20359  {'ok': 5980, 'invalid_json': 20}  11.1건/초  남은 시간 약 22분
+  6200/20359  {'ok': 6180, 'invalid_json': 20}  11.1건/초  남은 시간 약 21분
+  6400/20359  {'ok': 6380, 'invalid_json': 20}  11.1건/초  남은 시간 약 21분
+  6600/20359  {'ok': 6580, 'invalid_json': 20}  11.1건/초  남은 시간 약 21분
+  6800/20359  {'ok': 6780, 'invalid_json': 20}  11.1건/초  남은 시간 약 20분
+  7000/20359  {'ok': 6980, 'invalid_json': 20}  11.1건/초  남은 시간 약 20분
+  7200/20359  {'ok': 7180, 'invalid_json': 20}  11.1건/초  남은 시간 약 20분
+  7400/20359  {'ok': 7379, 'invalid_json': 20, 'invalid_evidence': 1}  11.1건/초  남은 시간 약 19분
+  7600/20359  {'ok': 7578, 'invalid_json': 20, 'invalid_evidence': 2}  11.1건/초  남은 시간 약 19분
+  7800/20359  {'ok': 7778, 'invalid_json': 20, 'invalid_evidence': 2}  11.2건/초  남은 시간 약 19분
+  8000/20359  {'ok': 7978, 'invalid_json': 20, 'invalid_evidence': 2}  11.1건/초  남은 시간 약 19분
+  8200/20359  {'ok': 8177, 'invalid_json': 20, 'invalid_evidence': 3}  11.1건/초  남은 시간 약 18분
+  8400/20359  {'ok': 8377, 'invalid_json': 20, 'invalid_evidence': 3}  11.1건/초  남은 시간 약 18분
+  8600/20359  {'ok': 8577, 'invalid_json': 20, 'invalid_evidence': 3}  11.1건/초  남은 시간 약 18분
+  8800/20359  {'ok': 8777, 'invalid_json': 20, 'invalid_evidence': 3}  11.0건/초  남은 시간 약 17분
+  9000/20359  {'ok': 8977, 'invalid_json': 20, 'invalid_evidence': 3}  11.0건/초  남은 시간 약 17분
+  9200/20359  {'ok': 9177, 'invalid_json': 20, 'invalid_evidence': 3}  11.1건/초  남은 시간 약 17분
+  9400/20359  {'ok': 9377, 'invalid_json': 20, 'invalid_evidence': 3}  11.1건/초  남은 시간 약 16분
+  9600/20359  {'ok': 9577, 'invalid_json': 20, 'invalid_evidence': 3}  11.1건/초  남은 시간 약 16분
+  9800/20359  {'ok': 9777, 'invalid_json': 20, 'invalid_evidence': 3}  11.1건/초  남은 시간 약 16분
+  10000/20359  {'ok': 9977, 'invalid_json': 20, 'invalid_evidence': 3}  11.1건/초  남은 시간 약 16분
+  10200/20359  {'ok': 10177, 'invalid_json': 20, 'invalid_evidence': 3}  11.1건/초  남은 시간 약 15분
+  10400/20359  {'ok': 10377, 'invalid_json': 20, 'invalid_evidence': 3}  11.1건/초  남은 시간 약 15분
+  10600/20359  {'ok': 10577, 'invalid_json': 20, 'invalid_evidence': 3}  11.2건/초  남은 시간 약 15분
+  10800/20359  {'ok': 10777, 'invalid_json': 20, 'invalid_evidence': 3}  11.2건/초  남은 시간 약 14분
+  11000/20359  {'ok': 10977, 'invalid_json': 20, 'invalid_evidence': 3}  11.2건/초  남은 시간 약 14분
+  11200/20359  {'ok': 11177, 'invalid_json': 20, 'invalid_evidence': 3}  11.2건/초  남은 시간 약 14분
+  11400/20359  {'ok': 11377, 'invalid_json': 20, 'invalid_evidence': 3}  11.3건/초  남은 시간 약 13분
+  11600/20359  {'ok': 11577, 'invalid_json': 20, 'invalid_evidence': 3}  11.3건/초  남은 시간 약 13분
+  11800/20359  {'ok': 11776, 'invalid_json': 20, 'invalid_evidence': 4}  11.3건/초  남은 시간 약 13분
+  12000/20359  {'ok': 11976, 'invalid_json': 20, 'invalid_evidence': 4}  11.3건/초  남은 시간 약 12분
+  12200/20359  {'ok': 12176, 'invalid_json': 20, 'invalid_evidence': 4}  11.4건/초  남은 시간 약 12분
+  12400/20359  {'ok': 12376, 'invalid_json': 20, 'invalid_evidence': 4}  11.4건/초  남은 시간 약 12분
+  12600/20359  {'ok': 12576, 'invalid_json': 20, 'invalid_evidence': 4}  11.4건/초  남은 시간 약 11분
+  12800/20359  {'ok': 12776, 'invalid_json': 20, 'invalid_evidence': 4}  11.4건/초  남은 시간 약 11분
+  13000/20359  {'ok': 12976, 'invalid_json': 20, 'invalid_evidence': 4}  11.4건/초  남은 시간 약 11분
+  13200/20359  {'ok': 13176, 'invalid_json': 20, 'invalid_evidence': 4}  11.4건/초  남은 시간 약 10분
+  13400/20359  {'ok': 13376, 'invalid_json': 20, 'invalid_evidence': 4}  11.4건/초  남은 시간 약 10분
+  13600/20359  {'ok': 13576, 'invalid_json': 20, 'invalid_evidence': 4}  11.4건/초  남은 시간 약 10분
+  13800/20359  {'ok': 13776, 'invalid_json': 20, 'invalid_evidence': 4}  11.4건/초  남은 시간 약 10분
+  14000/20359  {'ok': 13976, 'invalid_json': 20, 'invalid_evidence': 4}  11.4건/초  남은 시간 약 9분
+  14200/20359  {'ok': 14175, 'invalid_json': 20, 'invalid_evidence': 5}  11.4건/초  남은 시간 약 9분
+  14400/20359  {'ok': 14375, 'invalid_json': 20, 'invalid_evidence': 5}  11.5건/초  남은 시간 약 9분
+  14600/20359  {'ok': 14575, 'invalid_json': 20, 'invalid_evidence': 5}  11.5건/초  남은 시간 약 8분
+  14800/20359  {'ok': 14775, 'invalid_json': 20, 'invalid_evidence': 5}  11.5건/초  남은 시간 약 8분
+  15000/20359  {'ok': 14975, 'invalid_json': 20, 'invalid_evidence': 5}  11.5건/초  남은 시간 약 8분
+  15200/20359  {'ok': 15175, 'invalid_json': 20, 'invalid_evidence': 5}  11.5건/초  남은 시간 약 7분
+  15400/20359  {'ok': 15375, 'invalid_json': 20, 'invalid_evidence': 5}  11.5건/초  남은 시간 약 7분
+  15600/20359  {'ok': 15575, 'invalid_json': 20, 'invalid_evidence': 5}  11.5건/초  남은 시간 약 7분
+  15800/20359  {'ok': 15775, 'invalid_json': 20, 'invalid_evidence': 5}  11.5건/초  남은 시간 약 7분
+  16000/20359  {'ok': 15975, 'invalid_json': 20, 'invalid_evidence': 5}  11.5건/초  남은 시간 약 6분
+  16200/20359  {'ok': 16175, 'invalid_json': 20, 'invalid_evidence': 5}  11.6건/초  남은 시간 약 6분
+  16400/20359  {'ok': 16375, 'invalid_json': 20, 'invalid_evidence': 5}  11.6건/초  남은 시간 약 6분
+  16600/20359  {'ok': 16575, 'invalid_json': 20, 'invalid_evidence': 5}  11.6건/초  남은 시간 약 5분
+  16800/20359  {'ok': 16775, 'invalid_json': 20, 'invalid_evidence': 5}  11.6건/초  남은 시간 약 5분
+  17000/20359  {'ok': 16975, 'invalid_json': 20, 'invalid_evidence': 5}  11.6건/초  남은 시간 약 5분
+  17200/20359  {'ok': 17175, 'invalid_json': 20, 'invalid_evidence': 5}  11.6건/초  남은 시간 약 5분
+  17400/20359  {'ok': 17374, 'invalid_json': 20, 'invalid_evidence': 6}  11.6건/초  남은 시간 약 4분
+  17600/20359  {'ok': 17574, 'invalid_json': 20, 'invalid_evidence': 6}  11.6건/초  남은 시간 약 4분
+  17800/20359  {'ok': 17774, 'invalid_json': 20, 'invalid_evidence': 6}  11.6건/초  남은 시간 약 4분
+  18000/20359  {'ok': 17974, 'invalid_json': 20, 'invalid_evidence': 6}  11.6건/초  남은 시간 약 3분
+  18200/20359  {'ok': 18174, 'invalid_json': 20, 'invalid_evidence': 6}  11.7건/초  남은 시간 약 3분
+  18400/20359  {'ok': 18374, 'invalid_json': 20, 'invalid_evidence': 6}  11.7건/초  남은 시간 약 3분
+  18600/20359  {'ok': 18574, 'invalid_json': 20, 'invalid_evidence': 6}  11.7건/초  남은 시간 약 3분
+  18800/20359  {'ok': 18774, 'invalid_json': 20, 'invalid_evidence': 6}  11.7건/초  남은 시간 약 2분
+  19000/20359  {'ok': 18974, 'invalid_json': 20, 'invalid_evidence': 6}  11.7건/초  남은 시간 약 2분
+  19200/20359  {'ok': 19174, 'invalid_json': 20, 'invalid_evidence': 6}  11.7건/초  남은 시간 약 2분
+  19400/20359  {'ok': 19374, 'invalid_json': 20, 'invalid_evidence': 6}  11.7건/초  남은 시간 약 1분
+  19600/20359  {'ok': 19574, 'invalid_json': 20, 'invalid_evidence': 6}  11.6건/초  남은 시간 약 1분
+  19800/20359  {'ok': 19774, 'invalid_json': 20, 'invalid_evidence': 6}  11.6건/초  남은 시간 약 1분
+  20000/20359  {'ok': 19974, 'invalid_json': 20, 'invalid_evidence': 6}  11.6건/초  남은 시간 약 1분
+  20200/20359  {'ok': 20174, 'invalid_json': 20, 'invalid_evidence': 6}  11.6건/초  남은 시간 약 0분
+  20359/20359  {'ok': 20333, 'invalid_json': 20, 'invalid_evidence': 6}  11.6건/초  남은 시간 약 0분
+[2회차] 대상 20717건 / 완료 20717건 / 남은 0건 (모델 gpt-6.2-sol, 묶음 20, 동시 요청 10)

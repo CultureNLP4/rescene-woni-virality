@@ -156,7 +156,7 @@ def fig_weekly():
         ax.set_ylim(bottom=0)
         ax.set_ylabel("주별 댓글 수")
         ax.text(0, 1.03, label, transform=ax.transAxes, fontsize=11, fontweight="bold", color=INK)
-        for day, text, ha in ((date(2026, 5, 2), "5/2 1차 급증 ", "right"),
+        for day, text, ha in ((date(2026, 5, 2), "5/2 기준일 ", "right"),
                               (date(2026, 5, 22), " 5/22 A5 공개", "left")):
             ax.axvline(day, color=MUTED, lw=1, zorder=1)
             if ax is axes[0]:
@@ -164,10 +164,10 @@ def fig_weekly():
         ax.legend(loc="upper right")
         ax.grid(axis="x", visible=False)
     axes[-1].xaxis.set_major_formatter(matplotlib.dates.DateFormatter("%m/%d"))
-    fig.suptitle("‘거제 야호’ 확산 뒤 MV 댓글이 따라 늘었다", x=0.125, ha="left",
+    fig.suptitle("주별 댓글 수", x=0.125, ha="left",
                  fontsize=15, fontweight="bold", y=0.98)
     finish(fig, axes[0], "",
-           None, "주 시작일 기준(월요일, KST). 2026-01-01 이후. 출처: results/h3_weekly_counts.csv",
+           None, "주 시작일(월요일, KST) 기준, 2026년 1월 이후",
            "01_weekly_comments.png")
 
 
@@ -185,9 +185,9 @@ def fig_h1_by_video():
     ax.set_xlabel("신규 이용자 표현 댓글 비율 (%)")
     ax.grid(axis="y", visible=False)
     category_legend(ax)
-    finish(fig, ax, "H1. 신규 이용자 표현 비율: A는 고르게, B는 영상마다 다르다",
+    finish(fig, ax, "영상별 신규 이용자 표현 비율",
            "점: 비율, 선: 95% 신뢰구간",
-           "신규 이용자 표현 7유형 중 하나 이상 포함한 댓글 ÷ 전체 댓글. 출처: results/h1_by_video.csv",
+           "신규 이용자 표현 7개 유형 중 하나 이상을 포함한 댓글의 비율",
            "02_h1_rate_by_video.png")
 
 
@@ -204,9 +204,9 @@ def fig_h1_by_type():
     ax.axvline(1, color=BASELINE, lw=1.5, zorder=1)
     ax.set_xlabel("← B가 더 많음      비율비 A/B (로그 척도)      A가 더 많음 →")
     ax.grid(axis="y", visible=False)
-    finish(fig, ax, "H1. 팬 전환·최초 발견은 A에서, 음악 탐색은 B에서 많다",
-           "점: A 비율 ÷ B 비율, 선: 95% 신뢰구간",
-           "A 52,992건, B 49,886건. 출처: results/h1_by_type.csv", "03_h1_type_ratio.png")
+    finish(fig, ax, "신규 이용자 표현 유형별 비율비 (A/B)",
+           "점: 비율비, 선: 95% 신뢰구간",
+           "A 52,992건, B 49,886건", "03_h1_type_ratio.png")
 
 
 def stacked_100(ax, labels, shares, colors, order):
@@ -243,9 +243,9 @@ def fig_h2_patterns():
     labels = [f"{CAT_NAME[k]}  (원이 언급 {int(rows[k]['원이언급']):,}건)" for k in keys]
     fig, ax = plt.subplots(figsize=(10, 4.2))
     stacked_100(ax, labels, shares, PATTERN, list(PATTERN))
-    finish(fig, ax, "H2. 원이에 대한 관심이 그룹·음악으로 이어진 댓글",
-           "원이를 언급한 댓글 중 함께 언급한 대상의 구성",
-           "원이 언급 댓글 = 100%. 출처: results/h2_patterns.csv", "04_h2_patterns.png")
+    finish(fig, ax, "원이 언급 댓글의 관심 확장 패턴",
+           "원이 언급 댓글 = 100%",
+           None, "04_h2_patterns.png")
 
 
 def fig_h3_before_after():
@@ -272,10 +272,9 @@ def fig_h3_before_after():
         loc="upper center", bbox_to_anchor=(0.5, -0.13), ncol=2)
     before = int(rows[0]["이전 n"])
     after = int(rows[0]["이후 n"])
-    finish(fig, ax, "H3. 바이럴 이후 MV 댓글: 원이·그룹 언급↑, 부정↓, 신규 표현은 그대로",
-           "B2·B3·B5 합계, 기준일 2026-05-02 (KST). 오른쪽 숫자: 이전 → 이후 비율",
-           f"이전 {before:,}건, 이후 {after:,}건(감성은 분류된 댓글 기준). 전체 기간 비교라 시기 효과가 섞일 수 있음. "
-           "출처: results/h3_before_after_20260502.csv", "05_h3_before_after.png")
+    finish(fig, ax, "바이럴 기준일 전후 지표 변화 (B2·B3·B5)",
+           "기준일 2026-05-02 (KST), 오른쪽 숫자: 이전 → 이후 비율",
+           f"이전 {before:,}건, 이후 {after:,}건(감성은 분류된 댓글 기준), 전체 기간 비교", "05_h3_before_after.png")
 
 
 def fig_h4_woni():
@@ -290,9 +289,9 @@ def fig_h4_woni():
     ax.set_xlabel("원이를 언급한 댓글 비율 (%)")
     ax.grid(axis="y", visible=False)
     category_legend(ax)
-    finish(fig, ax, "H4. 그룹 광고에서도 원이 개인을 언급한다",
-           "점: 비율, 선: 95% 신뢰구간. C는 이벤트 응모 댓글 제외",
-           "출처: results/h4_mentions.csv", "06_h4_woni_mentions.png")
+    finish(fig, ax, "영상별 원이 언급 비율",
+           "점: 비율, 선: 95% 신뢰구간",
+           "C는 이벤트 응모 댓글 제외", "06_h4_woni_mentions.png")
 
 
 def fig_sentiment():
@@ -309,7 +308,7 @@ def fig_sentiment():
         ax.axhline(boundary, color=BASELINE, lw=1)
     finish(fig, ax, "영상별 댓글 감성 분포",
            "B2·B3·B5는 전체 댓글, 나머지 영상은 300건 무작위 표본",
-           "LLM(gpt-6.2-sol) zero-shot 분류, 사람 검증 없음. 출처: results/sentiment_by_video.csv",
+           "gpt-6.2-sol zero-shot 분류",
            "07_sentiment_by_video.png")
 
 
