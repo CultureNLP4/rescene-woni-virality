@@ -68,6 +68,9 @@ python sentiment_analysis.py summarize          # → results/sentiment_*.csv
 python h3_analysis.py                           # 기준일 2026-05-02, 전체 기간
 python h3_analysis.py --window 90               # 기준일 앞뒤 90일만
 python h3_analysis.py --viral-date 2026-05-22   # 민감도 분석: 2차 급증일 기준
+
+# 6. 시각화 (matplotlib 필요) → results/visualization/*.png
+python visualization/make_figures.py
 ```
 
 수집한 `comments.csv`는 `data/raw/<키>comments.csv`로 복사한 뒤 전처리합니다.
@@ -120,6 +123,41 @@ CNT3054 W7 실습(`week07/lab.py`)의 zero-shot 방식을 유튜브 댓글에 �
 - **특징 어휘**: B 댓글에서 A 먼저 본 집단과 B 먼저 본 집단의 특징 어휘 비교
 - `--sample`: 영상·후보 여부로 층화한 수작업 라벨링용 표본 (seed 3054)
 
+### 시각화 (`visualization/`)
+
+`results/`의 CSV를 읽어 발표용 그래프 7장을 `results/visualization/`에 저장합니다.
+
+| 파일 | 내용 |
+|---|---|
+| [`01_weekly_comments.png`](results/visualization/01_weekly_comments.png) | 주별 댓글 수 추이 (원이 콘텐츠 A4·A5 / 바이럴 이전 MV B2·B3·B5), 기준일 표시 |
+| [`02_h1_rate_by_video.png`](results/visualization/02_h1_rate_by_video.png) | H1 영상별 신규 이용자 표현 비율과 95% 신뢰구간 |
+| [`03_h1_type_ratio.png`](results/visualization/03_h1_type_ratio.png) | H1 유형별 A/B 비율비 |
+| [`04_h2_patterns.png`](results/visualization/04_h2_patterns.png) | H2 원이 언급 댓글의 확산 패턴 구성 |
+| [`05_h3_before_after.png`](results/visualization/05_h3_before_after.png) | H3 바이럴 전후 비율비 (B2+B3+B5, 기준일 2026-05-02) |
+| [`06_h4_woni_mentions.png`](results/visualization/06_h4_woni_mentions.png) | H4 영상별 원이 언급 비율 |
+| [`07_sentiment_by_video.png`](results/visualization/07_sentiment_by_video.png) | 영상별 감성 분포 |
+
+- 글꼴: 시스템 글꼴 대신 `visualization/fonts/`의 Noto Sans KR(Regular·Bold)만 사용합니다.
+  같은 이름의 글꼴이 설치돼 있어도 프로젝트 파일이 선택되도록 강제하고, 실행할 때 확인합니다.
+- 글꼴 라이선스: SIL Open Font License 1.1 (`visualization/fonts/OFL.txt`), 원본 파일을 수정 없이 포함
+- 색: A/B/C 분류는 모든 그래프에서 같은 색이며, 한 그래프에 함께 쓰는 색 조합은 색각 이상 구분 검증을 통과한 조합만 사용
+
+#### 그래프 미리보기
+
+![주별 댓글 수 추이](results/visualization/01_weekly_comments.png)
+
+![H1 영상별 신규 이용자 표현 비율](results/visualization/02_h1_rate_by_video.png)
+
+![H1 유형별 A/B 비율비](results/visualization/03_h1_type_ratio.png)
+
+![H2 원이 언급 댓글의 확산 패턴](results/visualization/04_h2_patterns.png)
+
+![H3 바이럴 전후 비교](results/visualization/05_h3_before_after.png)
+
+![H4 영상별 원이 언급 비율](results/visualization/06_h4_woni_mentions.png)
+
+![영상별 감성 분포](results/visualization/07_sentiment_by_video.png)
+
 ## 파일 구성
 
 | 파일 | 역할 |
@@ -131,6 +169,7 @@ CNT3054 W7 실습(`week07/lab.py`)의 zero-shot 방식을 유튜브 댓글에 �
 | `h2_h4_analysis.py` | H2(관심 확산 패턴)·H4(광고 콘텐츠 언급 비율) 검증, 결과는 `results/` |
 | `h3_analysis.py` | H3(바이럴 전후 B2·B3·B5 반응 비교) 검증, 결과는 `results/` |
 | `sentiment_analysis.py` | LLM zero-shot 감정분류, 원응답은 `data/sentiment/llm_raw.jsonl` |
+| `visualization/` | 그래프 생성 코드(`make_figures.py`)와 글꼴, 결과는 `results/visualization/` |
 | `csv_to_xlsx.py` | 수집한 `comments.csv`를 엑셀로 변환 |
 | `upload_supabase.py`, `setup_tables.sql` | 수업용 Supabase `lab_*` 테이블 업로드 (분석에는 사용 안 함) |
 | `output/` | 수집 로그 |
