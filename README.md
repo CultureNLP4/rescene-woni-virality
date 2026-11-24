@@ -58,9 +58,46 @@ python rescene_analysis.py data/processed
 python rescene_analysis.py data/processed --sample team_sample.csv   # 라벨링용 표본 생성
 python h1_analysis.py           # H1 검증 → results/h1_*.csv
 python h2_h4_analysis.py        # H2·H4 검증 → results/h2_*.csv, h4_*.csv
+
+# 4. 감정분석 (LLM zero-shot, .env에 LLM_BASE_URL·LLM_API_KEY·LLM_MODEL 필요)
+python sentiment_analysis.py smoke              # 1건 연결 점검
+python sentiment_analysis.py run                # 기본 범위를 20개 묶음·동시 10요청으로 분류, 중단돼도 이어서 처리
+python sentiment_analysis.py summarize          # → results/sentiment_*.csv
+
+# 5. H3 바이럴 전후 비교 (감정 결과가 있으면 감성 항목도 포함)
+python h3_analysis.py                           # 기준일 2026-05-02, 전체 기간
+python h3_analysis.py --window 90               # 기준일 앞뒤 90일만
+python h3_analysis.py --viral-date 2026-05-22   # 민감도 분석: 2차 급증일 기준
 ```
 
 수집한 `comments.csv`는 `data/raw/<키>comments.csv`로 복사한 뒤 전처리합니다.
+
+### 감정분석 (`sentiment_analysis.py`)
+
+CNT3054 W7 실습(`week07/lab.py`)의 zero-shot 방식을 유튜브 댓글에 적용했습니다.
+
+- 라벨: 긍정 / 부정 / 중립 / 혼합 (W7 실습의 정의를 따르고, 응원·질문·정보 공유를 명시)
+- 평가 대상(target): `영상과 출연자(원이·리센느 포함)`
+- 입력: `text_norm`과 영상 제목만 전송 (`author_hash` 등 식별 정보는 보내지 않음)
+- 출력: JSON `{label, evidence}`. `evidence`가 해당 댓글 원문의 연속 인용이 아니면 `invalid_evidence`로 처리
+- 유튜브 댓글용 추가 규칙: 구어체 칭찬('미쳤다', '개웃기다'), 감동의 'ㅠㅠ', 대상이 아닌 사람에 대한 불만, 광고 영상의 브랜드 평가 구분
+- 분류 범위: H3에 쓰는 B2·B3·B5는 전체, 나머지 12개 영상은 영상당 300건 무작위 표본(seed 3054). 집계(`summarize`)도 같은 범위만 사용
+- 묶음 분류: 한 요청에 댓글 20개(`--batch-size 20`). 판단 기준은 한 건씩 보낼 때와 같고 입출력 형식만 다름.
+  서버 처리량이 응답 토큰 생성 속도에 묶여 있어, 한 건씩(약 2.4건/초) 대비 약 3배(약 7.6건/초) 빠름.
+  한 건씩 분류한 640건과의 일치율은 91~95%이며, 차이는 대부분 긍정·중립 경계 사례
+- 응답에서 빠진 댓글(`missing`)과 요청 실패는 자동으로 다시 보냄 (최대 3회차)
+- temperature 0, 프롬프트 전문(한 건용·묶음용)과 모델 ID는 `data/sentiment/run_metadata.json`에 기록
+- 한계: 분류 결과는 사람 판단으로 정확도를 검증하지 않았습니다.
+
+### 바이럴 전후 비교 (`h3_analysis.py`)
+
+- 대상: 바이럴 이전에 공개된 음악 콘텐츠 B2(LOVE ATTACK)·B3(Bloom)·B5(YoYo). B1·B4는 바이럴 이후 공개라 제외
+- 기준일 2026-05-02 (KST): A4(거제 야호가 처음 나온 영상)의 일별 댓글이 3건에서 19건으로 급증하고 B2 댓글이 뒤따라 늘어난 날.
+  2026-05-22(A5 거제 1편 공개, 2차 급증)는 민감도 분석에 사용. 주별 댓글 수는 `results/h3_weekly_counts.csv`
+- 비교 항목(PPT): 신규 이용자 표현 비율(H1 사전), 원이·리센느·음악 언급 비율, 원이→그룹·음악 확장 비율(H2 정규식), 감성 분포
+- 검정: 지표별 전후 2×2 카이제곱, 비율비와 95% 신뢰구간, 영상별 Holm 보정
+- 주의: 전체 기간 비교의 '이전'은 대부분 곡 공개 직후(2024~2025) 댓글이라 바이럴 효과와 시기 효과가 섞임.
+  앞뒤 90일 비교는 이전 기간 댓글이 약 200건뿐이라 검정력이 낮음
 
 ### 전처리 규칙 (`preprocess.py`)
 
@@ -78,7 +115,7 @@ python h2_h4_analysis.py        # H2·H4 검증 → results/h2_*.csv, h4_*.csv
 - **작성자 선후 관계**: A와 B 모두에 댓글을 단 작성자가 어느 쪽에 먼저 댓글을 달았는지
 - **H1**: "원이/리센느 처음 봤다" 류의 첫 발견 댓글
 - **H2**: A를 먼저 본 작성자가 B에 남긴 유입 경로 언급 ("원이 때문에 …")
-- **H3**: B2·B3·B5의 2026-04 ~ 08 월별 원이·그룹·음악 언급 추이
+- **H3**: B2·B3·B5의 2026-04 ~ 08 월별 원이·그룹·음악 언급 추이 (탐색용, 검증은 `h3_analysis.py`)
 - **H4**: C(광고) 댓글의 이름 언급 비율
 - **특징 어휘**: B 댓글에서 A 먼저 본 집단과 B 먼저 본 집단의 특징 어휘 비교
 - `--sample`: 영상·후보 여부로 층화한 수작업 라벨링용 표본 (seed 3054)
@@ -92,6 +129,8 @@ python h2_h4_analysis.py        # H2·H4 검증 → results/h2_*.csv, h4_*.csv
 | `rescene_analysis.py` | 가설 탐색 분석 (작성자 선후 관계, H1–H4 건수, 특징 어휘, 라벨링 표본) |
 | `h1_analysis.py` | H1(신규 이용자 표현 7유형 비율, A vs B 검정) 검증, 결과는 `results/` |
 | `h2_h4_analysis.py` | H2(관심 확산 패턴)·H4(광고 콘텐츠 언급 비율) 검증, 결과는 `results/` |
+| `h3_analysis.py` | H3(바이럴 전후 B2·B3·B5 반응 비교) 검증, 결과는 `results/` |
+| `sentiment_analysis.py` | LLM zero-shot 감정분류, 원응답은 `data/sentiment/llm_raw.jsonl` |
 | `csv_to_xlsx.py` | 수집한 `comments.csv`를 엑셀로 변환 |
 | `upload_supabase.py`, `setup_tables.sql` | 수업용 Supabase `lab_*` 테이블 업로드 (분석에는 사용 안 함) |
 | `output/` | 수집 로그 |
