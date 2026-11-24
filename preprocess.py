@@ -1,6 +1,24 @@
-import pandas as pd
+"""댓글 전처리: data/raw/*.csv → data/processed/*.csv
+
+사용법:
+    python preprocess.py                 # data/raw 전체 처리, 이미 있는 결과 파일은 건너뜀
+    python preprocess.py B4 C1           # 지정한 파일만 처리
+    python preprocess.py --overwrite     # 기존 결과 파일도 덮어씀
+
+입력 스키마는 두 가지를 모두 받는다.
+  - collect_comments.py 출력: video_id, comment_id, author_hash, text_raw, ...
+  - 조원 수집 도구 출력:      comment_id, video_id, ..., comment_text, ...
+출력은 항상 아래 STANDARD_COLUMNS 9개 열이다.
+"""
+import argparse
 import re
 from pathlib import Path
+
+import pandas as pd
+
+BASE = Path(__file__).resolve().parent
+RAW_DIR = BASE / "data" / "raw"
+PROCESSED_DIR = BASE / "data" / "processed"
 
 # 우리 조 표준 9개 컬럼 순서
 STANDARD_COLUMNS = [
@@ -12,100 +30,119 @@ STANDARD_COLUMNS = [
     "like_count",
     "reply_count",
     "collected_at",
-    "text_clean"
+    "text_clean",
 ]
 
+# 정치 관련 키워드 (포함되면 제거)
 POLITICAL_KEYWORDS = [
     "대통령", "국회", "국회의원", "여당", "야당", "민주당", "국민의힘", "국힘",
     "좌파", "우파", "빨갱이", "수꼴", "대깨", "찍먹", "탄핵", "계엄", "선동",
     "정권", "정부", "총선", "대선", "보수", "진보", "페미", "일베", "메갈",
-    "윤석열", "이재명", "문재인", "박근혜", "한동훈", "조국"
+    "윤석열", "이재명", "문재인", "박근혜", "한동훈", "조국",
 ]
 
+
 def is_long_or_lyrics(raw_text):
+    """12줄 이상이거나 400자 이상인 장문/가사 복붙이면 True"""
     if not isinstance(raw_text, str):
         return True
     lines = [line.strip() for line in raw_text.splitlines() if line.strip()]
-    if len(lines) >= 12 or len(raw_text) >= 400:
-        return True
-    return False
+    return len(lines) >= 12 or len(raw_text) >= 400
+
 
 def is_political_or_noise(clean_text_str):
+    """정치 키워드 포함, 같은 글자 5회 이상 반복, 한글/영문이 전혀 없으면 True"""
     if not clean_text_str:
         return True
-    for kw in POLITICAL_KEYWORDS:
-        if kw in clean_text_str:
-            return True
-    if re.search(r'(.)\1{4,}', clean_text_str):
+    if any(kw in clean_text_str for kw in POLITICAL_KEYWORDS):
         return True
-    if not re.search(r'[가-힣a-zA-Z]', clean_text_str):
+    if re.search(r"(.)\1{4,}", clean_text_str):
+        return True
+    if not re.search(r"[가-힣a-zA-Z]", clean_text_str):
         return True
     return False
 
+
 def clean_text(text):
+    """URL·이메일 제거 → 한글/영문/숫자/기본 문장부호만 남김 → 공백 정리"""
     if not isinstance(text, str):
         return ""
-    text = re.sub(r'http\S+|www\.\S+|https\S+', '', text, flags=re.MULTILINE)
-    text = re.sub(r'\S+@\S+', '', text)
-    text = re.sub(r'[^가-힣a-zA-Z0-9\s.,?!]', ' ', text)
-    text = re.sub(r'\s+', ' ', text).strip()
-    return text
+    text = re.sub(r"http\S+|www\.\S+|https\S+", "", text, flags=re.MULTILINE)
+    text = re.sub(r"\S+@\S+", "", text)
+    text = re.sub(r"[^가-힣a-zA-Z0-9\s.,?!]", " ", text)
+    return re.sub(r"\s+", " ", text).strip()
 
-def standardize_and_preprocess(file_path):
-    print(f"\n==========================================")
-    print(f"▶ [{file_path.name}] 스키마 표준화 + 전처리 시작")
-    print(f"==========================================")
-    
-    try:
-        df = pd.read_csv(file_path, encoding='utf-8-sig')
-    except Exception:
-        df = pd.read_csv(file_path, encoding='cp949')
 
-    initial_len = len(df)
+def preprocess(df):
+    """원본 DataFrame을 받아 표준 9개 열의 전처리 결과를 돌려준다."""
+    # 1. 조원 수집 도구의 'comment_text'를 표준 'text_raw'로 맞춤
+    if "comment_text" in df.columns and "text_raw" not in df.columns:
+        df = df.rename(columns={"comment_text": "text_raw"})
 
-    # 1. 조원 파일의 'comment_text' 컬럼을 우리 표준인 'text_raw'로 이름 변경
-    if 'comment_text' in df.columns and 'text_raw' not in df.columns:
-        df = df.rename(columns={'comment_text': 'text_raw'})
-
-    # 2. 중복 제거 (author_hash + text_raw 기준)
-    df = df.drop_duplicates(subset=['author_hash', 'text_raw'])
+    # 2. 중복 제거 (같은 작성자의 같은 문구; author_hash가 없으면 comment_id 기준)
+    id_col = "author_hash" if "author_hash" in df.columns else "comment_id"
+    df = df.drop_duplicates(subset=[id_col, "text_raw"])
 
     # 3. 동일 문구 3회 이상 복사·붙여넣기 도배 제거
-    value_counts = df['text_raw'].value_counts()
-    repeated_texts = value_counts[value_counts >= 3].index
-    df = df[~df['text_raw'].isin(repeated_texts)]
+    value_counts = df["text_raw"].value_counts()
+    df = df[~df["text_raw"].isin(value_counts[value_counts >= 3].index)]
 
-    # 4. 12행 이상 장문/가사 복붙 제거
-    df = df[~df['text_raw'].apply(is_long_or_lyrics)]
+    # 4. 장문/가사 복붙 제거
+    df = df[~df["text_raw"].apply(is_long_or_lyrics)]
 
-    # 5. text_clean 컬럼 새로 생성 (기존에 있던 값 덮어쓰기)
-    df['text_clean'] = df['text_raw'].astype(str).apply(clean_text)
+    # 5. text_clean 생성 (원본에 있던 값은 덮어씀)
+    df = df.assign(text_clean=df["text_raw"].astype(str).apply(clean_text))
 
-    # 6. 결측치, 빈 문자열, 2자 미만 짧은 댓글 제거
-    df = df[df['text_clean'] != '']
-    df = df.dropna(subset=['text_clean'])
-    df = df[df['text_clean'].str.len() >= 2]
+    # 6. 빈 문자열·결측·2자 미만 제거
+    df = df[df["text_clean"] != ""]
+    df = df.dropna(subset=["text_clean"])
+    df = df[df["text_clean"].str.len() >= 2]
 
-    # 7. 정치 댓글 및 무의미한 반복 기호 필터 적용
-    df = df[~df['text_clean'].apply(is_political_or_noise)]
+    # 7. 정치 댓글 및 무의미한 반복 제거
+    df = df[~df["text_clean"].apply(is_political_or_noise)]
 
-    # 8. 불필요한 여분 컬럼 제거 및 우리 표준 9개 컬럼 순서로 정렬
+    # 8. 표준 9개 열로 정렬 (없는 열은 빈 값)
     for col in STANDARD_COLUMNS:
         if col not in df.columns:
             df[col] = ""
-    df = df[STANDARD_COLUMNS]
+    return df[STANDARD_COLUMNS]
 
-    final_len = len(df)
-    print(f"• 완료: {initial_len}건 → {final_len}건 남음 ({initial_len - final_len}건 제거)")
-    print(f"• 최종 컬럼 구조: {list(df.columns)}")
 
-    df.to_csv(file_path, index=False, encoding='utf-8-sig')
-    print(f"✅ [{file_path.name}] 표준 스키마 변환 및 저장 완료!")
+def process_file(src, dst):
+    df = pd.read_csv(src, encoding="utf-8-sig")
+    has_author = "author_hash" in df.columns
+    out = preprocess(df)
+    out.to_csv(dst, index=False, encoding="utf-8-sig")
+    print(f"• {src.name}: {len(df)}건 → {len(out)}건 ({len(df) - len(out)}건 제거)")
+    if not has_author:
+        print("  ⚠ 원본에 author_hash가 없어 결과의 author_hash가 비어 있습니다. "
+              "rescene_analysis.py에서 사용할 수 없습니다.")
+
+
+def main():
+    parser = argparse.ArgumentParser(description="data/raw → data/processed 댓글 전처리")
+    parser.add_argument("keys", nargs="*", help="처리할 파일 키 (예: A1 B4). 생략하면 전체")
+    parser.add_argument("--raw-dir", type=Path, default=RAW_DIR)
+    parser.add_argument("--out-dir", type=Path, default=PROCESSED_DIR)
+    parser.add_argument("--overwrite", action="store_true", help="이미 있는 결과 파일도 덮어씀")
+    args = parser.parse_args()
+
+    if args.keys:
+        sources = [args.raw_dir / f"{key}comments.csv" for key in args.keys]
+    else:
+        sources = sorted(args.raw_dir.glob("*comments.csv"))
+    missing = [s for s in sources if not s.exists()]
+    if missing or not sources:
+        parser.error(f"원본 파일이 없습니다: {[str(s) for s in missing] or args.raw_dir}")
+
+    args.out_dir.mkdir(parents=True, exist_ok=True)
+    for src in sources:
+        dst = args.out_dir / src.name
+        if dst.exists() and not args.overwrite:
+            print(f"• {src.name}: 결과 파일이 이미 있어 건너뜀 (--overwrite로 덮어쓰기)")
+            continue
+        process_file(src, dst)
+
 
 if __name__ == "__main__":
-    data_folder = Path("./data")
-    # B4, B5 및 C1~C5 파일만 타겟팅하여 표준화 + 전처리 실행
-    target_files = [f for f in data_folder.glob("*.csv") if f.name.startswith(("B4", "B5", "C"))]
-    print(f"=== B4~C5 총 {len(target_files)}개 파일 표준화 및 전처리 시작 ===")
-    for csv_file in sorted(target_files):
-        standardize_and_preprocess(csv_file)
+    main()

@@ -1,7 +1,13 @@
 [project]
-name = "jtbc-2025"
+name = "rescene-woni-virality"
 version = "0.1.0"
-description = "Add your description here"
+description = "원이 개인 콘텐츠가 리센느 유입으로 이어지는지 유튜브 댓글로 분석"
 readme = "README.md"
 requires-python = ">=3.11"
-dependencies = []
+dependencies = [
+    "google-api-python-client",
+    "openpyxl",
+    "pandas",
+    "psycopg2-binary",
+    "python-dotenv",
+]
