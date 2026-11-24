@@ -4,11 +4,14 @@
     python preprocess.py                 # data/raw 전체 처리, 이미 있는 결과 파일은 건너뜀
     python preprocess.py B4 C1           # 지정한 파일만 처리
     python preprocess.py --overwrite     # 기존 결과 파일도 덮어씀
+    python preprocess.py --add-norm      # 기존 결과 파일에 text_norm 열만 추가·갱신
 
 입력 스키마는 두 가지를 모두 받는다.
   - collect_comments.py 출력: video_id, comment_id, author_hash, text_raw, ...
   - 조원 수집 도구 출력:      comment_id, video_id, ..., comment_text, ...
-출력은 항상 아래 STANDARD_COLUMNS 9개 열이다.
+출력은 항상 아래 STANDARD_COLUMNS 10개 열이다.
+  - text_clean: 한글 완성형·영문·숫자만 남긴 정제문 (rescene_analysis.py 입력)
+  - text_norm:  자모·이모지를 보존한 감정·표현 분석용 정제문 (normalize_text 참고)
 """
 import argparse
 import re
@@ -31,6 +34,7 @@ STANDARD_COLUMNS = [
     "reply_count",
     "collected_at",
     "text_clean",
+    "text_norm",
 ]
 
 # 정치 관련 키워드 (포함되면 제거)
@@ -73,6 +77,30 @@ def clean_text(text):
     return re.sub(r"\s+", " ", text).strip()
 
 
+# 영상 타임스탬프 (2:15, 14:54, 1:02:03). 바로 뒤에 한글이 붙는 경우(19:18부터)도 잡는다.
+TIMESTAMP = re.compile(r"(?<![\d:])\d{1,2}:\d{2}(?::\d{2})?(?![\d:])")
+# 같은 문자(이모지 변형 선택자 포함)가 3번 이상 반복. 숫자는 제외(1000만뷰 보존)
+REPEAT = re.compile(r"(\D️?)\1{2,}")
+ZERO_WIDTH = re.compile(r"[​-‍﻿]")
+
+
+def normalize_text(text):
+    """감정·표현 분석용 정제 (PPT 전처리 규칙)
+
+    text_clean과 달리 자모(ㅋㅋ, ㅠㅠ, ㄷㄷ)와 이모지를 보존하고,
+    URL·이메일·타임스탬프만 지운 뒤 반복 문자를 2개로 줄인다.
+    예) '14:54 원이 너무 귀엽다ㅠㅠㅠㅠ ❤❤❤' → '원이 너무 귀엽다ㅠㅠ ❤❤'
+    """
+    if not isinstance(text, str):
+        return ""
+    text = ZERO_WIDTH.sub("", text)
+    text = re.sub(r"http\S+|www\.\S+", "", text)
+    text = re.sub(r"\S+@\S+", "", text)
+    text = TIMESTAMP.sub("", text)
+    text = REPEAT.sub(r"\1\1", text)
+    return re.sub(r"\s+", " ", text).strip()
+
+
 def preprocess(df):
     """원본 DataFrame을 받아 표준 9개 열의 전처리 결과를 돌려준다."""
     # 1. 조원 수집 도구의 'comment_text'를 표준 'text_raw'로 맞춤
@@ -101,7 +129,10 @@ def preprocess(df):
     # 7. 정치 댓글 및 무의미한 반복 제거
     df = df[~df["text_clean"].apply(is_political_or_noise)]
 
-    # 8. 표준 9개 열로 정렬 (없는 열은 빈 값)
+    # 8. 감정·표현 분석용 text_norm 생성 (행은 바꾸지 않음)
+    df = df.assign(text_norm=df["text_raw"].apply(normalize_text))
+
+    # 9. 표준 열 순서로 정렬 (없는 열은 빈 값)
     for col in STANDARD_COLUMNS:
         if col not in df.columns:
             df[col] = ""
@@ -119,13 +150,36 @@ def process_file(src, dst):
               "rescene_analysis.py에서 사용할 수 없습니다.")
 
 
+def add_norm(path):
+    """이미 전처리된 파일에 text_norm 열만 (다시) 계산해 넣는다. 다른 열과 행은 그대로 둔다."""
+    df = pd.read_csv(path, encoding="utf-8-sig", dtype=str, keep_default_na=False)
+    df["text_norm"] = df["text_raw"].apply(normalize_text)
+    df = df[[c for c in df.columns if c != "text_norm"] + ["text_norm"]]
+    df.to_csv(path, index=False, encoding="utf-8-sig")
+    print(f"• {path.name}: text_norm 갱신 ({len(df)}행)")
+
+
 def main():
     parser = argparse.ArgumentParser(description="data/raw → data/processed 댓글 전처리")
     parser.add_argument("keys", nargs="*", help="처리할 파일 키 (예: A1 B4). 생략하면 전체")
     parser.add_argument("--raw-dir", type=Path, default=RAW_DIR)
     parser.add_argument("--out-dir", type=Path, default=PROCESSED_DIR)
     parser.add_argument("--overwrite", action="store_true", help="이미 있는 결과 파일도 덮어씀")
+    parser.add_argument("--add-norm", action="store_true",
+                        help="out-dir의 기존 결과 파일에 text_norm 열만 추가·갱신")
     args = parser.parse_args()
+
+    if args.add_norm:
+        if args.keys:
+            targets = [args.out_dir / f"{key}comments.csv" for key in args.keys]
+        else:
+            targets = sorted(args.out_dir.glob("*comments.csv"))
+        missing = [t for t in targets if not t.exists()]
+        if missing or not targets:
+            parser.error(f"결과 파일이 없습니다: {[str(t) for t in missing] or args.out_dir}")
+        for target in targets:
+            add_norm(target)
+        return
 
     if args.keys:
         sources = [args.raw_dir / f"{key}comments.csv" for key in args.keys]
