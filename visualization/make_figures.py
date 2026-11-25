@@ -15,6 +15,7 @@
     sentiment_analysis.py summarize → sentiment_by_video.csv
     sentiment_analysis.py ad-summarize → h4_viewing_by_video.csv
 """
+import argparse
 import csv
 from datetime import date
 from pathlib import Path
@@ -350,14 +351,124 @@ def fig_ad_viewing():
            "08_h4_ad_viewing.png")
 
 
+
+# ---------------------------------------------------------------- H2 시계열
+
+INTEREST = {"woni": ("원이", "#2a78d6"), "group": ("그룹", "#6250d6"),
+            "music": ("음악", "#eb6834")}
+
+
+def h2_timeline_rows():
+    """전체 문맥 분류 결과가 있을 때만 발표용 시계열을 만든다."""
+    path = RESULTS / "h2_timeline_20260502_28d_context.csv"
+    if not path.exists():
+        print("  H2 문맥 시계열 없음, 추가 그래프 생략")
+        return []
+    rows = read(path.name)
+    if any(int(r["classified_comments"]) != int(r["total_comments"]) for r in rows):
+        raise SystemExit("H2 문맥 분류에 미완료·오류 댓글이 있습니다. 분류를 완료한 뒤 시각화하세요.")
+    return rows
+
+
+def fig_h2_timeline(rows):
+    """9. 같은 영상 안의 관심 대상별 비율 변화와 합계."""
+    panels = [("ALL", "B2·B3·B5 합계"), ("B2", "B2 LOVE ATTACK"),
+              ("B3", "B3 Bloom"), ("B5", "B5 YoYo")]
+    fig, axes = plt.subplots(2, 2, figsize=(12, 8), sharex=True, sharey=True)
+    for ax, (key, label) in zip(axes.flat, panels):
+        selected = [r for r in rows if r["video"] == key]
+        if not selected:
+            raise SystemExit(f"H2 시계열에 {key}가 없습니다.")
+        days = [date.fromisoformat(r["start_KST"]) for r in selected]
+        for field, (name, color) in INTEREST.items():
+            values = [float(r[f"{field}_pct"]) if r[f"{field}_pct"] else float("nan") for r in selected]
+            ax.plot(days, values, label=name, color=color, lw=2, marker="o", ms=4)
+            partial = [(d, v) for d, v, r in zip(days, values, selected) if r["partial_period"] == "1"]
+            for d, v in partial:
+                ax.scatter([d], [v], facecolors=SURFACE, edgecolors=color, s=42, zorder=4)
+        included = sum(int(r["included_comments"]) for r in selected)
+        total = sum(int(r["total_comments"]) for r in selected)
+        ax.set_title(f"{label}  (분석 {included:,}/{total:,}건)", fontsize=12, pad=13)
+        ax.set_ylim(0, 100)
+        ax.xaxis.set_major_locator(matplotlib.dates.MonthLocator())
+        ax.xaxis.set_major_formatter(matplotlib.dates.DateFormatter("%m/%d"))
+        ax.tick_params(axis="x", labelrotation=30)
+        ax.axvline(date(2026, 5, 22), color=BASELINE, lw=1, ls="--")
+    for ax in axes[:, 0]:
+        ax.set_ylabel("해당 대상을 언급한 댓글 비율 (%)")
+    handles, labels = axes[0, 0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="upper center", bbox_to_anchor=(0.5, 0.93), ncol=3)
+    fig.suptitle("바이럴 이후 원이와 그룹 및 음악 관심의 변화", x=0.08, ha="left", fontsize=18, fontweight="bold")
+    fig.subplots_adjust(top=0.82, bottom=0.14, hspace=0.45, wspace=0.13)
+    fig.text(0.08, 0.025,
+             "2026-05-02부터 28일 간격 · 관심 대상 간 중복 가능 · 불확실 판정 제외\n"
+             "점선은 A5 공개일 · 빈 원은 마지막 부분 기간 · B5는 댓글 수가 적어 변동에 주의",
+             fontsize=9, color=INK_2)
+    OUT.mkdir(parents=True, exist_ok=True)
+    fig.savefig(OUT / "09_h2_interest_timeline.png", bbox_inches="tight", pad_inches=0.25)
+    plt.close(fig)
+    print(f"  {OUT.relative_to(ROOT) / '09_h2_interest_timeline.png'}")
+
+
+def fig_h2_composition(rows):
+    """10. 합계의 겹치지 않는 관심 조합과 기간별 분모."""
+    rows = [r for r in rows if r["video"] == "ALL"]
+    names = ["원이만", "원이와 그룹 또는 음악", "그룹 또는 음악만", "세 대상 언급 없음"]
+    colors = ["#86b6ef", "#0d366b", "#6250d6", "#d9d8d2"]
+    fig, (ax, counts) = plt.subplots(2, 1, figsize=(11, 7.5), sharex=True,
+                                     gridspec_kw={"height_ratios": [3, 1], "hspace": 0.16})
+    positions = list(range(len(rows)))
+    bottoms = [0.0] * len(rows)
+    groups = [
+        lambda r: int(r["pattern_woni"]),
+        lambda r: sum(int(r[f"pattern_{p}"]) for p in ("woni+group", "woni+music", "woni+group+music")),
+        lambda r: sum(int(r[f"pattern_{p}"]) for p in ("group", "music", "group+music")),
+        lambda r: int(r["pattern_none"]),
+    ]
+    for name, color, group in zip(names, colors, groups):
+        values = [100 * group(r) / int(r["included_comments"]) if int(r["included_comments"]) else 0 for r in rows]
+        ax.bar(positions, values, bottom=bottoms, color=color, edgecolor=SURFACE, linewidth=1.5, label=name)
+        bottoms = [left + height for left, height in zip(bottoms, values)]
+    ax.set_ylim(0, 100)
+    ax.set_ylabel("분석 댓글 구성 (%)")
+    fig.suptitle("댓글에 나타난 관심 대상의 조합", x=0.08, ha="left", fontsize=18, fontweight="bold")
+    handles, labels = ax.get_legend_handles_labels()
+    fig.legend(handles, labels, loc="upper center", bbox_to_anchor=(0.5, 0.93), ncol=2)
+    totals = [int(r["included_comments"]) for r in rows]
+    counts.bar(positions, totals, color=INK_2, width=0.7)
+    for x, n in zip(positions, totals):
+        counts.text(x, n, f"{n:,}", ha="center", va="bottom", fontsize=9)
+    counts.set_ylim(0, max(totals, default=1) * 1.35)
+    counts.set_ylabel("분석 댓글 수")
+    labels = [r["start_KST"][5:].replace("-", "/") + ("*" if r["partial_period"] == "1" else "") for r in rows]
+    counts.set_xticks(positions, labels)
+    counts.set_xlabel("28일 기간 시작일 (KST)")
+    fig.subplots_adjust(top=0.78, bottom=0.19)
+    fig.text(0.08, 0.035,
+             "B2·B3·B5 합계 · 각 댓글은 한 조합에만 포함 · *는 마지막 부분 기간\n"
+             "기간별 작성자와 영상 구성은 달라질 수 있음 · 집단 비율 변화만으로 개인의 관심 전환을 확정할 수 없음",
+             fontsize=9, color=INK_2)
+    fig.savefig(OUT / "10_h2_interest_composition.png", bbox_inches="tight", pad_inches=0.25)
+    plt.close(fig)
+    print(f"  {OUT.relative_to(ROOT) / '10_h2_interest_composition.png'}")
+
+
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--h2-only", action="store_true", help="추가 H2 시계열 그래프만 생성")
+    args = parser.parse_args()
     family = use_project_font()
     style()
     print(f"글꼴: {family} ({FONT_DIR.relative_to(ROOT)})")
     print("그래프 저장:")
-    for make in (fig_weekly, fig_h1_by_video, fig_h1_by_type, fig_h2_patterns,
-                 fig_h3_before_after, fig_h4_woni, fig_sentiment, fig_ad_viewing):
-        make()
+    if not args.h2_only:
+        for make in (fig_weekly, fig_h1_by_video, fig_h1_by_type, fig_h2_patterns,
+                     fig_h3_before_after, fig_h4_woni, fig_sentiment, fig_ad_viewing):
+            make()
+    timeline = h2_timeline_rows()
+    if timeline:
+        fig_h2_timeline(timeline)
+        fig_h2_composition(timeline)
 
 
 if __name__ == "__main__":

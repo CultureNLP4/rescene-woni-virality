@@ -27,6 +27,30 @@
 | `h2_patterns.csv` | 원이 언급 댓글의 패턴별 건수(개인만, 개인+그룹, 개인+음악, 개인+그룹+음악)와 확장 비율 |
 | `h2_examples.csv` | 패턴별 예시 댓글 |
 
+위 두 파일은 기존 공통 정규식 기준의 동시 언급 집계다. `h2` 실행 시 추가되는
+`h2_timeline_<기준일>_<간격>d_<방법>.csv`는 H2 전용 곡명 사전 또는 문맥 라벨에 기반한다.
+`h2_labels_*.csv`에서 댓글별 판정과 근거를, 같은 이름의 JSON에서 입력 해시와 분석 설정을 확인한다.
+
+- 기본 대상은 B2·B3·B5, 기준일은 2026-05-02, 간격은 7일이다. 합계는 `ALL`로 표시한다.
+- `woni_pct`, `group_pct`, `music_pct`는 관심 대상별 댓글 비율이며 서로 중복될 수 있다.
+- `pattern_*` 8개 열은 서로 겹치지 않는 조합별 건수이고, 합계는 `included_comments`와 같다.
+- `*_author_pct`는 해당 구간에서 관측된 고유 작성자 중 해당 대상을 언급한 작성자의 비율이다.
+- `dictionary`는 자동 검색 기반 탐색이다. `context`는 명시적으로 생성한 문맥 분류 로그를 사용한다.
+  두 방법의 결과를 섞지 않는다. 문맥 미분류·오류·불확실 댓글은 분모에서 빠지므로 `coverage_pct`를 확인한다.
+- 댓글이 없는 구간의 비율은 빈칸이며, 마지막 잘린 구간은 `partial_period=1`이다.
+- `explicit_path_*`는 문맥 분류의 직접 진술 사례이며 실제 계정 이동률을 뜻하지 않는다.
+  사전 기반 결과에서는 빈칸이다.
+
+실행과 문맥 분류 설정은 저장소 README의 H2 절을 따른다.
+
+현재 문맥 결과는 B2·B3·B5의 2026-05-02∼11-11 댓글 7,083건을 모두 분류한 결과다.
+대상 자체가 불확실한 82건을 제외해 비율의 분모는 7,001건이다.
+`h2_routes_20260502_context.csv`에는 AI가 분류한 직접 연결 표현 80건과 원문 근거를 모았다.
+39건은 원이·관련 예능에서 그룹·음악으로, 41건은 이미 알던 음악에서 그룹 인지로 연결된 표현이다.
+분류 정확도에 대한 사람 정답 검증은 수행하지 않았다.
+원응답 이력과 실행 설정은 `data/h2_context/labels.jsonl`, `run_metadata.json`에 있다.
+`h2_trial/trial_15.csv`는 전체 실행 전의 시험 분류 기록이다.
+
 ## H3 — 바이럴 전후 비교 (`rescene_analysis.py h3`)
 
 | 파일 | 내용 |
@@ -71,7 +95,7 @@
 
 ## 그래프 (`visualization/make_figures.py`)
 
-`visualization/` 폴더의 PNG 8개는 위 CSV로 그린 발표용 그래프다.
+`visualization/` 폴더의 PNG는 위 CSV로 그린 발표용 그래프다.
 
 | 파일 | 내용 |
 |---|---|
@@ -83,12 +107,16 @@
 | `06_h4_woni_mentions.png` | 영상별 원이 언급 비율 |
 | `07_sentiment_by_video.png` | 영상별 댓글 감성 분포 |
 | `08_h4_ad_viewing.png` | 광고 영상별 의도적·반복 시청 표현 비율 |
+| `09_h2_interest_timeline.png` | H2 문맥 분류의 원이·그룹·음악 관심 비율 변화, 영상별·합계 |
+| `10_h2_interest_composition.png` | H2 관심 조합의 28일별 구성과 분모 |
 
 ## 다시 만들기
 
 ```bash
 python rescene_analysis.py h1
 python rescene_analysis.py h2
+python rescene_analysis.py h2 --context-log data/h2_context/labels.jsonl
+python rescene_analysis.py h2 --bin-days 28 --context-log data/h2_context/labels.jsonl
 python rescene_analysis.py h4
 python rescene_analysis.py h3                                     # 기준일 05-02, 전체 기간
 python rescene_analysis.py h3 --window 90                         # 앞뒤 90일

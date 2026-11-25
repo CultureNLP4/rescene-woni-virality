@@ -131,14 +131,22 @@ class TransientError(Exception):
     pass
 
 
+def generation_settings(config, max_tokens):
+    """서버와 모델에 실제 전송하는 생성 설정. 결과 메타데이터에도 동일하게 기록한다."""
+    if (config["LLM_BASE_URL"] == "https://api.openai.com/v1"
+            and config["LLM_MODEL"].startswith("gpt-6")):
+        return {"max_completion_tokens": max_tokens, "reasoning_effort": "none"}
+    return {"temperature": TEMPERATURE, "max_tokens": max_tokens}
+
+
 def chat(config, system, user, max_tokens=MAX_TOKENS, timeout=90):
     """요청을 보내고 (응답 원문, 응답 모델 ID, finish_reason)을 반환"""
-    body = json.dumps({
+    parameters = {
         "model": config["LLM_MODEL"],
         "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
-        "temperature": TEMPERATURE,
-        "max_tokens": max_tokens,
-    }).encode("utf-8")
+        **generation_settings(config, max_tokens),
+    }
+    body = json.dumps(parameters).encode("utf-8")
     request = urllib.request.Request(
         config["LLM_BASE_URL"] + "/chat/completions", data=body, method="POST",
         headers={"Content-Type": "application/json", "Authorization": f"Bearer {config['LLM_API_KEY']}"})
@@ -340,8 +348,10 @@ def write_metadata(config, args, n_targets):
         "api": "OpenAI 호환 /chat/completions (주소는 .env의 LLM_BASE_URL)",
         "model": config["LLM_MODEL"], "prompt": PROMPT,
         "prompt_sha256": hashlib.sha256(PROMPT.encode("utf-8")).hexdigest(),
-        "target": TARGET, "temperature": TEMPERATURE, "max_tokens": MAX_TOKENS,
+        "target": TARGET, "temperature": generation_settings(config, MAX_TOKENS).get("temperature"),
+        "max_tokens": MAX_TOKENS, "generation_settings": generation_settings(config, MAX_TOKENS),
         "batch_prompt": BATCH_PROMPT, "batch_max_tokens": BATCH_MAX_TOKENS,
+        "batch_generation_settings": generation_settings(config, BATCH_MAX_TOKENS),
         "input_column": "text_norm", "sent_fields": ["target", "video(title)", "comment(text_norm)"],
     })
     meta["runs"].append({"finished_utc": datetime.now(timezone.utc).isoformat(),
@@ -536,7 +546,9 @@ def ad_write_metadata(config, n_targets):
     meta = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {"runs": []}
     meta.update({"api": "OpenAI 호환 /chat/completions (주소는 .env의 LLM_BASE_URL)",
                  "model": config["LLM_MODEL"], "prompt": AD_PROMPT, "prompt_sha256": AD_PROMPT_SHA,
-                 "temperature": 0, "max_tokens": BATCH_MAX_TOKENS,
+                 "temperature": generation_settings(config, BATCH_MAX_TOKENS).get("temperature"),
+                 "max_tokens": BATCH_MAX_TOKENS,
+                 "generation_settings": generation_settings(config, BATCH_MAX_TOKENS),
                  "sent_fields": ["video(title)", "comment(text_norm)"]})
     meta["runs"].append({"finished_utc": datetime.now(timezone.utc).isoformat(), "targets": n_targets})
     path.write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")

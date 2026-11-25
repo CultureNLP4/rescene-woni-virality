@@ -58,6 +58,7 @@ python rescene_analysis.py explore                          # 탐색 분석 (작
 python rescene_analysis.py explore --sample team_sample.csv   # 라벨링용 표본 생성
 python rescene_analysis.py h1                               # H1 검증 → results/h1_*.csv
 python rescene_analysis.py h2                               # H2 검증 → results/h2_*.csv
+python rescene_analysis.py h2 --bin-days 28                  # H2 28일 단위 관심 비율 추이
 python rescene_analysis.py h4                               # H4 검증 → results/h4_*.csv
 
 # 4. 감정분석 (LLM zero-shot, .env에 LLM_BASE_URL·LLM_API_KEY·LLM_MODEL 필요)
@@ -98,6 +99,97 @@ CNT3054 W7 실습(`week07/lab.py`)의 zero-shot 방식을 유튜브 댓글에 �
 - temperature 0, 프롬프트 전문(한 건용·묶음용)과 모델 ID는 `data/sentiment/run_metadata.json`에 기록
 - 한계: 분류 결과는 사람 판단으로 정확도를 검증하지 않았습니다.
 
+### H2 곡명과 문맥을 반영한 시간별 관심 분석
+
+`h2`는 기존 `h2_patterns.csv`, `h2_examples.csv`와 함께 H2 전용 시계열을 생성한다.
+H1·H3·H4와 감정·광고 분류가 공유하는 정규식은 그대로 사용한다.
+
+```bash
+# API 없이 곡명을 보강한 사전 기반 탐색
+python -X utf8 rescene_analysis.py h2
+python -X utf8 rescene_analysis.py h2 --bin-days 28
+python -X utf8 rescene_analysis.py h2 --viral-date 2026-05-22
+
+# 실제 문맥 분류는 명시적으로 실행해야 한다. 기존 LLM 환경변수를 재사용하며 비용이 발생한다.
+python -X utf8 h2_context.py prompt
+python -X utf8 h2_context.py classify --per-video 5
+python -X utf8 h2_context.py classify --since 2026-05-02 --batch-size 20 --workers 4
+python -X utf8 rescene_analysis.py h2 --context-log data/h2_context/labels.jsonl
+python -X utf8 rescene_analysis.py h2 --bin-days 28 --context-log data/h2_context/labels.jsonl
+python -X utf8 visualization/make_figures.py --h2-only
+
+# 표준 라이브러리 회귀 테스트, 실제 API 호출 없음
+python -X utf8 -m unittest discover -s tests -v
+```
+
+- 대상은 B2·B3·B5로 고정하고 기준일 2026-05-02부터 KST로 7일 또는 28일씩 나눈다.
+  이 세 편은 기준일 이전부터 공개돼 있어 기간마다 비교 영상이 동일하다.
+  B1·B4는 기준일 이후 공개돼 신작 추가의 영향이 섞일 수 있으므로 이번 H2 범위에서 제외했다.
+  H2 자체가 바이럴 이전 공개 영상만 요구하는 것은 아니며, 두 영상의 추가 분석은 후속 범위다.
+  `--targets`와 `--viral-date`로 바꿀 수 있다. 합계(`ALL`)와 영상별 결과를 함께 확인한다.
+  세 영상의 수집 종료일 중 가장 이른 날짜까지 비교하며, 마지막 수집일 자체는 일부만 수집됐을 수 있다.
+- 사전은 LOVE ATTACK·러브어택, Pretty Girl·프리티걸, Bloom·블룸, YoYo·요요,
+  With·위드를 포함한다. 일반 단어인 with·bloom·위드는 음악 단서가 동반될 때만 음악으로 센다.
+  단독으로 나오는 모호한 곡명은 `ambiguous_title`로 표시한다.
+- 문맥 분류는 원이·그룹·음악을 각각 판단하고, 작성자가 직접 밝힌 유입 경로와 단순 동시 언급을 구분한다.
+  이미 알던 곡과 그룹을 연결하는 경우도 별도 라벨로 기록한다. 부정적 평가도 관심 대상 언급에 포함한다.
+  모델이 인용한 각 근거가 댓글 원문에 있는지 확인한다. 인용 검사는 의미 분류의 정확도 검증을 대체하지 않는다.
+- `h2_context.py`는 팀의 LLM 요청 함수를 재사용한다. 댓글과 영상 제목만 전송하고 작성자 해시는 보내지 않는다.
+  OpenAI 공식 주소의 GPT-6 호출에는 `max_completion_tokens`와 `reasoning_effort=none`을 사용하고
+  `temperature`는 보내지 않는다. 기존 호환 서버의 호출 인자는 유지한다.
+  프롬프트, 입력 텍스트 해시, 모델과 상태를 기록하며 완료한 댓글은 재사용한다.
+  입력·프롬프트·요청 모델이 바뀌면 다시 분류한다. 같은 로그를 쓰는 실행은 한 번에 하나만 진행한다.
+  `--since`는 분류할 기간을 제한하며, `--workers`는 동시 요청 수다. 로그는 주 실행 흐름에서 순서대로 기록한다.
+  형식·인용 검사 실패 건은 같은 명령을 다시 실행하면 재시도한다. 필요하면 `--batch-size 5`로 줄인다.
+  `data/h2_context/run_metadata.json`에 실제 생성 설정과 입력 파일 해시를 기록한다.
+- 시계열의 원이·그룹·음악 비율은 중복 가능하다. 8개 `pattern_*` 열은 겹치지 않는 관심 조합이다.
+  `explicit_path`는 문맥 분류에서 작성자가 밝힌 관심 연결 사례 수이며, 사전 탐색에서는 빈칸이다.
+- 사전 결과의 분모는 전체 댓글이다. 문맥 결과는 유효하고 불확실하지 않은 분류만 분모로 사용한다.
+  미분류·오류·불확실 결과는 자동으로 사전 분류에 섞지 않고, 전체 대비 포함 비율을 `coverage_pct`로 제공한다.
+  일부만 분류한 시험 결과로 전체 관심 비율을 결론 내리지 않는다.
+- 고유 작성자 비율도 같은 구간에서 계정당 한 번씩 계산한다. 구간별 작성자 구성은 바뀔 수 있으므로
+  동일 계정의 관심 전환이나 인과효과를 확정하는 지표로 해석하지 않는다.
+  댓글 비율의 Wilson 구간은 댓글 독립성 가정이 있어 반복 작성의 영향을 고려해야 한다.
+
+출력 파일의 날짜·간격·방법을 파일명에 넣어 사전 결과와 문맥 결과를 비교할 수 있다.
+
+| 파일 | 내용 |
+|---|---|
+| `h2_timeline_20260502_7d_dictionary.csv` | 영상별·합계의 시간별 관심 비율, 8개 조합, 고유 작성자 비율 |
+| `h2_labels_20260502_7d_dictionary.csv` | 집계에 사용한 댓글별 검색 결과와 모호한 곡명 표시 |
+| `h2_timeline_20260502_7d_context.csv` | 문맥 분류 로그를 지정했을 때의 시계열과 분류 커버리지 |
+| `h2_labels_20260502_7d_context.csv` | 댓글별 문맥 라벨과 근거 인용, 유입 경로 |
+| `h2_timeline_*.json` | 분석 설정, 입력 CSV 해시, 사용 모델, 해석 시 주의점 |
+
+분석 가설은 바이럴 이후 원이 중심 반응과 그룹·음악을 포함한 반응의 구성이 어떻게 달라지는가이다.
+총합 추이와 함께 같은 영상 안의 변화를 확인하고, 곡 공개와 프로모션 시기의 영향을 해석에 반영한다.
+
+#### 현재 H2 문맥 분류 결과
+
+2026-05-02부터 공통 수집 종료일인 2026-11-11까지 B2 5,828건, B3 970건, B5 285건,
+총 7,083건을 gpt-6-luna로 분류했다. 형식과 원문 인용 및 유입 방향 검사 후 7,083건 모두 유효한 응답을 확보했다.
+관심 대상 자체가 불확실한 82건을 제외한 7,001건을 비율의 분모로 사용했다.
+거절된 응답은 작은 묶음으로 재시도했고, 마지막 두 건은 false 항목에서 생략된 빈 인용 필드만 보정했다.
+사람이 독립적으로 작성한 정답 라벨과의 분류 정확도는 아직 평가하지 않았다.
+
+| 대상 | 첫 완전한 28일 구간 05-02∼05-29 | 마지막 완전한 28일 구간 09-19∼10-16 |
+|---|---|---|
+| 원이 | 6.9% | 2.1% |
+| 그룹 | 23.2% | 26.8% |
+| 음악 | 49.5% | 39.5% |
+| 비율의 분모 | 810건 | 678건 |
+
+원이 언급 비중은 초기에 비해 감소했고 그룹은 일부 구간에서 높아졌다.
+음악 비율은 약 40∼51% 사이에서 오르내려 지속적인 증가가 관찰되지 않았다.
+시계열만으로 원이에서 그룹과 음악으로 관심이 점진적으로 확장됐다고 확정하기에는 근거가 부족하다.
+표는 기술 통계이며 기간별 비율 차이의 통계적 유의성을 검정한 결과는 아니다.
+10-17∼11-11은 마지막 부분 기간으로 그래프에는 포함하고 위 비교에서는 제외했다.
+
+AI가 직접 연결 표현으로 분류한 댓글은 원이·관련 예능에서 그룹·음악으로 이어진 39건과
+이미 알던 곡을 그룹과 연결한 41건이다.
+전체 댓글과 근거는 `results/h2_routes_20260502_context.csv`에서 확인한다.
+이 두 경로의 합계 80건은 동일한 방향의 팬 전환을 뜻하지 않으며, 작성자 수나 실제 유입률로 해석하지 않는다.
+
 ### 바이럴 전후 비교 (`rescene_analysis.py h3`)
 
 - 대상: 바이럴 이전에 공개된 음악 콘텐츠 B2(LOVE ATTACK)·B3(Bloom)·B5(YoYo). B1·B4는 바이럴 이후 공개라 제외
@@ -131,7 +223,8 @@ CNT3054 W7 실습(`week07/lab.py`)의 zero-shot 방식을 유튜브 댓글에 �
 
 ### 시각화 (`visualization/`)
 
-`results/`의 CSV를 읽어 발표용 그래프 8장을 `results/visualization/`에 저장합니다.
+`results/`의 CSV를 읽어 발표용 그래프를 `results/visualization/`에 저장합니다.
+기존 8장에 더해 전체 H2 문맥 분류의 28일 집계가 있으면 시계열 2장을 생성합니다.
 
 | 파일 | 내용 |
 |---|---|
@@ -143,6 +236,8 @@ CNT3054 W7 실습(`week07/lab.py`)의 zero-shot 방식을 유튜브 댓글에 �
 | [`06_h4_woni_mentions.png`](results/visualization/06_h4_woni_mentions.png) | H4 영상별 원이 언급 비율 |
 | [`07_sentiment_by_video.png`](results/visualization/07_sentiment_by_video.png) | 영상별 감성 분포 |
 | [`08_h4_ad_viewing.png`](results/visualization/08_h4_ad_viewing.png) | H4 보강: 광고 영상별 의도적·반복 시청 표현 비율 (이벤트 참여 댓글 제외) |
+| [`09_h2_interest_timeline.png`](results/visualization/09_h2_interest_timeline.png) | H2 원이·그룹·음악 관심 비율의 28일별 추이와 영상별 비교 |
+| [`10_h2_interest_composition.png`](results/visualization/10_h2_interest_composition.png) | H2 겹치지 않는 관심 조합과 기간별 분석 댓글 수 |
 
 - 글꼴: 시스템 글꼴 대신 `visualization/fonts/`의 Noto Sans KR(Regular·Bold)만 사용합니다.
   같은 이름의 글꼴이 설치돼 있어도 프로젝트 파일이 선택되도록 강제하고, 실행할 때 확인합니다.
@@ -167,6 +262,10 @@ CNT3054 W7 실습(`week07/lab.py`)의 zero-shot 방식을 유튜브 댓글에 �
 
 ![광고 영상별 의도적·반복 시청 표현 비율](results/visualization/08_h4_ad_viewing.png)
 
+![바이럴 이후 관심 대상별 추이](results/visualization/09_h2_interest_timeline.png)
+
+![댓글의 관심 대상 조합](results/visualization/10_h2_interest_composition.png)
+
 ## 파일 구성
 
 | 파일 | 역할 |
@@ -174,6 +273,7 @@ CNT3054 W7 실습(`week07/lab.py`)의 zero-shot 방식을 유튜브 댓글에 �
 | `collect_comments.py` | 유튜브 최상위 댓글 수집 |
 | `preprocess.py` | 전처리 (`data/raw` → `data/processed`) |
 | `rescene_analysis.py` | 공통 정의(정규식·로딩)와 분석 전체: 탐색 분석(`explore`), 가설 검증(`h1`–`h4`), 결과는 `results/` |
+| `h2_context.py` | H2 전용 곡명 사전, 문맥 분류와 근거 검증, 시간별 관심 비율 집계 |
 | `sentiment_analysis.py` | LLM zero-shot 분류: 감정분류(원응답 `data/sentiment/llm_raw.jsonl`)와 광고 시청 표현 분류(원응답 `data/ad_viewing/llm_raw.jsonl`) |
 | `visualization/` | 그래프 생성 코드(`make_figures.py`)와 글꼴, 결과는 `results/visualization/` |
 | `csv_to_xlsx.py` | 수집한 `comments.csv`를 엑셀로 변환 |

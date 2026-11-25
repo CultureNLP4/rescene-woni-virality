@@ -5,6 +5,8 @@
     python rescene_analysis.py explore --sample team_sample.csv  # 라벨링용 표본도 생성
     python rescene_analysis.py h1                              # 신규 이용자 표현
     python rescene_analysis.py h2                              # 관심 확장 패턴
+    python rescene_analysis.py h2 --bin-days 28                 # H2 곡명 보강 시계열
+    python rescene_analysis.py h2 --context-log data/h2_context/labels.jsonl
     python rescene_analysis.py h3                              # 바이럴 전후 (기준일 2026-05-02, 전체 기간)
     python rescene_analysis.py h3 --viral-date 2026-05-22 --window 90
     python rescene_analysis.py h4                              # 광고 영상 언급
@@ -20,6 +22,7 @@ H1. 개인·예능형 콘텐츠(A)에서 신규 이용자 표현 댓글의 비�
        (A5 하나가 A 댓글의 68%를 차지하므로, 영상 단위 결과도 함께 봐야 한다)
 H2. 개인(원이)에 대한 관심과 함께 그룹 또는 음악에 대한 관심을 나타내는 댓글이 관찰될 것이다.
     → 원이를 언급한 댓글을 PPT의 관심 확산 패턴으로 분류하고 비율을 낸다.
+    → H2 전용 곡명 사전 또는 문맥 분류 로그로 기준일 이후 고정 영상의 시계열도 낸다.
 H3. 바이럴 이후 음악 콘텐츠에서 신규 이용자 표현 및 원이·리센느·음악 관련 언급 비율이 증가할 것이다.
     → 바이럴 이전에 공개된 B2(LOVE ATTACK), B3(Bloom), B5(YoYo)를 기준일 전후로 비교한다.
        B1·B4는 바이럴 이후 공개되어 '이전' 기간이 없다.
@@ -636,8 +639,12 @@ def run_h1(videos, args):
 
 
 def run_h2(videos, args):
+    from h2_context import analyze_timeline
+
+    # 문맥 로그를 먼저 검증해 잘못된 입력으로 기존 결과 일부만 갱신되는 일을 피한다.
+    analyze_timeline(videos, args)
     analyze_h2(videos, args.out)
-    print(f"\n결과 CSV: {args.out}/h2_patterns.csv, h2_examples.csv")
+    print(f"\n결과 CSV: {args.out}/h2_patterns.csv, h2_examples.csv, h2_timeline_*.csv")
 
 
 def run_h3(videos, args):
@@ -661,7 +668,14 @@ def main():
     explore = sub.add_parser("explore", help="작성자 선후·월별 추이 등 탐색 분석")
     explore.add_argument("--sample", type=Path, help="라벨링용 표본 CSV를 새로 만들 경로")
     sub.add_parser("h1", help="신규 이용자 표현 (A vs B)")
-    sub.add_parser("h2", help="원이 언급 댓글의 관심 확장 패턴")
+    h2 = sub.add_parser("h2", help="관심 확장 패턴과 곡명·문맥 기반 시계열")
+    h2.add_argument("--viral-date", type=date.fromisoformat, default=date(2026, 5, 2))
+    h2.add_argument("--bin-days", type=int, choices=(7, 28), default=7,
+                    help="기준일부터 7일 또는 28일 간격으로 집계 (KST)")
+    h2.add_argument("--targets", nargs="+", choices=KEYS, default=["B2", "B3", "B5"],
+                    help="시계열에 포함할 고정 영상 집합 (기본 바이럴 이전 공개 MV)")
+    h2.add_argument("--context-log", type=Path,
+                    help="h2_context.py classify로 생성한 문맥 분류 JSONL (없으면 사전 탐색만)")
     h3 = sub.add_parser("h3", help="바이럴 전후 비교 (B2·B3·B5)")
     h3.add_argument("--viral-date", type=date.fromisoformat, default=date(2026, 5, 2),
                     help="바이럴 기준일 (KST, 이 날부터 '이후')")

@@ -1,0 +1,36 @@
+{
+  "method": "dictionary",
+  "prompt": null,
+  "prompt_sha256": null,
+  "viral_date": "2026-05-02",
+  "bin_days": 7,
+  "targets": [
+    "B2",
+    "B3",
+    "B5"
+  ],
+  "common_end_KST": "2026-11-11",
+  "models": [],
+  "dictionary_patterns": {
+    "woni": "(?<![가-힣0-9])원이|\\bwoni\\b",
+    "group": "리센느|rescene|센둥이",
+    "music": "노래|음악|뮤비|뮤직\\s*비디오|음원|앨범|가사|멜로디|후렴|신곡|\\b(?:songs?|music|mv|tracks?|albums?|lyrics|melody|chorus)\\b",
+    "titles": "러브\\s*어택|\\blove\\s*attack\\b|프리티\\s*걸|\\bpretty\\s*girl\\b|블룸|요요|\\byo[\\s-]*yo\\b",
+    "ambiguous_titles": "\\bwith\\b|위드|\\bbloom\\b",
+    "title_context": "노래|음악|뮤비|뮤직\\s*비디오|음원|앨범|가사|멜로디|후렴|신곡|\\b(?:songs?|music|mv|tracks?|albums?|lyrics|melody|chorus)\\b|(?:이|이번|이런)\\s*곡|타이틀|제목|컴백|리메이크|\\b(?:single|comeback|remake)\\b"
+  },
+  "input_sha256": {
+    "B2": "562bf337b71cce251ac7079db857e2a4897f63a479569d200aae127b9d834f31",
+    "B3": "773c78a75b195492bc700afe9ef7e44fb0f48b2f0744c0b426a3413c4c4ffcfb",
+    "B5": "d31cba75806c9ba4b3c864faba2688a1c54e1a83425c2c0ab5404cc4a9935051"
+  },
+  "notes": [
+    "dictionary is exploratory, not context classification",
+    "context denominator excludes missing/invalid/uncertain labels; inspect coverage",
+    "author rates count each author once per target and period, not a longitudinal cohort",
+    "same-comment co-mention is not evidence of individual causal transition",
+    "pooled results are sensitive to the mix of videos; inspect each video",
+    "Wilson intervals treat comments as independent; repeat authors can narrow intervals",
+    "last collection day may be incomplete; partial_period marks truncated bins"
+  ]
+}
