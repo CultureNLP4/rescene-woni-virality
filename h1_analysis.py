@@ -22,7 +22,7 @@ from itertools import combinations
 from pathlib import Path
 import re
 
-from h2_h4_analysis import CATEGORY, KEYS, load, pct, print_table, wilson, write_csv
+from rescene_analysis import CATEGORY, KEYS, load, pct, print_table, wilson, write_csv
 
 BASE = Path(__file__).resolve().parent
 

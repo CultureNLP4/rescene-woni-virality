@@ -8,7 +8,7 @@
 H3. 바이럴 이후 음악 콘텐츠에서 신규 이용자 표현 및 원이·리센느·음악 관련 언급 비율이 증가할 것이다.
     PPT의 비교 항목 4개를 기준일 전후로 비교한다.
       1) 신규 유입 추정 표현 비율 (h1_analysis의 7유형)
-      2) 원이·리센느·음악 키워드 언급 비율 (h2_h4_analysis의 정규식)
+      2) 원이·리센느·음악 키워드 언급 비율 (rescene_analysis의 정규식)
       3) 원이 → 그룹 → 음악 관심 확장 패턴 (원이 언급 댓글 중 그룹·음악까지 언급한 비율)
       4) 댓글 감성 (sentiment_analysis.py 결과가 있을 때)
 
@@ -25,7 +25,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from h1_analysis import chi2_2x2, classify as new_user_types, fmt_p, holm, risk_ratio
-from h2_h4_analysis import GROUP, MUSIC, WONI, load, pattern_of, pct, print_table, write_csv
+from rescene_analysis import GROUP, MUSIC, WONI, load, pattern_of, pct, print_table, write_csv
 from sentiment_analysis import RAW_LOG, read_done
 
 BASE = Path(__file__).resolve().parent

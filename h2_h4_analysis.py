@@ -14,81 +14,14 @@ H4. 외부·광고 콘텐츠에서도 원이 또는 리센느를 자발적으로
        C는 리센느가 출연한 광고이므로, 그룹 언급보다 '원이 개인 언급'이 핵심 근거다.
 """
 import argparse
-import csv
-import math
 import random
-import re
 from collections import Counter, defaultdict
 from pathlib import Path
 
-BASE = Path(__file__).resolve().parent
-KEYS = [f"{c}{n}" for c in "ABC" for n in range(1, 6)]
-CATEGORY = {"A": "개인·예능", "B": "음악", "C": "외부·광고"}
+from rescene_analysis import (BASE, CATEGORY, EVENT, GROUP, KEYS, MUSIC, PATTERNS, WONI, load, pattern_of,
+                              pct, print_table, wilson, write_csv)
 
-# rescene_analysis.py의 WONI는 조사를 나열하는 방식이라 '원이야', '원이씨', '원이와',
-# '원이님이', '원이에게' 등을 놓친다. 앞에 한글·숫자가 붙지 않은 '원이'는 모두 이름으로 본다.
-# (앞 글자 제한으로 '만원이', '1000원이', '병원이' 같은 경우는 제외된다)
-WONI = re.compile(r"(?<![가-힣0-9])원이|\bwoni\b", re.I)
-GROUP = re.compile(r"리센느|rescene|센둥이", re.I)
-MUSIC = re.compile(
-    r"노래|음악|뮤비|뮤직비디오|음원|앨범|가사|멜로디|후렴"
-    r"|러브\s*어택|love\s*attack|블룸|bloom|프리티\s*걸|pretty\s*girl|요요|yoyo"
-    r"|\bsong|\bmusic|\bmv\b",
-    re.I,
-)
-# 광고 이벤트 응모 댓글 (명시적인 응모 표현만; '이벤트 해주세요' 같은 요청은 남긴다)
-# C(광고) 영상에만 적용한다. A·B에서는 '로또 당첨되게 해주세요' 같은 일반 댓글이 걸리기 때문.
-EVENT = re.compile(r"참여\s*완료|응모|당첨|추첨|기프티콘|경품|이벤트\s*참여")
-
-PATTERNS = ["개인만", "개인+그룹", "개인+음악", "개인+그룹+음악"]
 EXPANSION = PATTERNS[1:]  # 그룹 또는 음악으로 확장된 패턴
-
-
-def wilson(k, n, z=1.96):
-    """비율 k/n의 95% Wilson 신뢰구간 (%, 소수 첫째 자리)"""
-    if n == 0:
-        return (0.0, 0.0)
-    p = k / n
-    center = (p + z * z / (2 * n)) / (1 + z * z / n)
-    half = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n)
-    return (round(100 * max(0.0, center - half), 1), round(100 * min(1.0, center + half), 1))
-
-
-def pct(k, n):
-    return round(100 * k / n, 1) if n else 0.0
-
-
-def load(data_dir):
-    videos = {}
-    csv.field_size_limit(10**9)
-    for key in KEYS:
-        with (data_dir / f"{key}comments.csv").open(encoding="utf-8-sig", newline="") as f:
-            rows = list(csv.DictReader(f))
-        if rows and "text_norm" not in rows[0]:
-            raise SystemExit(f"{key}: text_norm 열이 없습니다. python preprocess.py --add-norm 을 먼저 실행하세요.")
-        videos[key] = rows
-    return videos
-
-
-def pattern_of(text):
-    """원이 언급 댓글의 관심 확산 패턴 (원이 미언급이면 None)"""
-    if not WONI.search(text):
-        return None
-    group, music = bool(GROUP.search(text)), bool(MUSIC.search(text))
-    return PATTERNS[group + 2 * music]
-
-
-def write_csv(path, header, rows):
-    with path.open("w", encoding="utf-8-sig", newline="") as f:
-        writer = csv.writer(f)
-        writer.writerow(header)
-        writer.writerows(rows)
-
-
-def print_table(header, rows):
-    widths = [max(len(str(x)) for x in col) for col in zip(header, *rows)]
-    for line in [header] + rows:
-        print("  " + "  ".join(str(x).rjust(w) for x, w in zip(line, widths)))
 
 
 # ---------------------------------------------------------------- H2

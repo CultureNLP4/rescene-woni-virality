@@ -34,7 +34,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 from pathlib import Path
 
-from h2_h4_analysis import CATEGORY, KEYS, load, pct, print_table, wilson, write_csv
+from rescene_analysis import CATEGORY, KEYS, load, pct, print_table, wilson, write_csv
 
 BASE = Path(__file__).resolve().parent
 RAW_LOG = BASE / "data" / "sentiment" / "llm_raw.jsonl"
