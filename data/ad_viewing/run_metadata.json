@@ -11,6 +11,10 @@
     {
       "finished_utc": "2026-11-25T02:18:09.177187+00:00",
       "targets": 50
+    },
+    {
+      "finished_utc": "2026-11-25T02:43:21.873352+00:00",
+      "targets": 11739
     }
   ],
   "api": "OpenAI 호환 /chat/completions (주소는 .env의 LLM_BASE_URL)",

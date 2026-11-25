@@ -71,7 +71,7 @@
 
 ## 그래프 (`visualization/make_figures.py`)
 
-`visualization/` 폴더의 PNG 7개는 위 CSV로 그린 발표용 그래프다.
+`visualization/` 폴더의 PNG 8개는 위 CSV로 그린 발표용 그래프다.
 
 | 파일 | 내용 |
 |---|---|
@@ -82,6 +82,7 @@
 | `05_h3_before_after.png` | 바이럴 기준일 전후 지표 변화 |
 | `06_h4_woni_mentions.png` | 영상별 원이 언급 비율 |
 | `07_sentiment_by_video.png` | 영상별 댓글 감성 분포 |
+| `08_h4_ad_viewing.png` | 광고 영상별 의도적·반복 시청 표현 비율 |
 
 ## 다시 만들기
 

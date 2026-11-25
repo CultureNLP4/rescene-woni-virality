@@ -13,6 +13,7 @@
     rescene_analysis.py h3 → h3_weekly_counts.csv, h3_before_after_20260502.csv
     rescene_analysis.py h4 → h4_mentions.csv
     sentiment_analysis.py summarize → sentiment_by_video.csv
+    sentiment_analysis.py ad-summarize → h4_viewing_by_video.csv
 """
 import csv
 from datetime import date
@@ -46,6 +47,9 @@ CAT_NAME = {"A": "A 개인·예능", "B": "B 음악", "C": "C 외부·광고"}
 SENT = {"긍정": "#2a78d6", "중립": "#d9d8d2", "혼합": "#a3a29a", "부정": "#e34948"}
 # 확산 패턴: 순서가 있는 단계 → 파랑 한 가지의 밝기 단계(서수형)
 PATTERN = {"개인만": "#86b6ef", "개인+그룹": "#3987e5", "개인+음악": "#1c5cab", "개인+그룹+음악": "#0d366b"}
+# 광고 시청 표현: A/B/C 색과 겹치지 않는 범주형 슬롯(보라·분홍·노랑, validate_palette.js 통과).
+# 분홍·노랑은 배경 대비가 3:1 미만이라 막대 끝에 합계 비율을 글자로 함께 표시한다.
+VIEWING = {"의도적 시청만": "#6250d6", "둘 다": "#e87ba4", "반복 시청만": "#eda100"}
 
 
 # ---------------------------------------------------------------- 글꼴
@@ -313,13 +317,46 @@ def fig_sentiment():
            "07_sentiment_by_video.png")
 
 
+def fig_ad_viewing():
+    """8. 광고 영상별 의도적·반복 시청 표현 비율 (이벤트 참여 댓글 제외)"""
+    names = {"C1": "C1 나랑드사이다", "C2": "C2 우리은행", "C3": "C3 CU", "C4": "C4 카사베르디",
+             "C5": "C5 메가패스", "C 전체": "C 전체"}
+    rows = list(reversed(read("h4_viewing_by_video.csv")))  # 위에서부터 C1 … C5, 맨 아래 C 전체
+    fig, ax = plt.subplots(figsize=(10, 5.6))
+    for i, r in enumerate(rows):
+        n = int(r["이벤트 제외 후"])
+        both = int(r["의도적 시청"]) + int(r["반복 시청"]) - int(r["둘 중 하나"])
+        parts = {"의도적 시청만": int(r["의도적 시청"]) - both, "둘 다": both,
+                 "반복 시청만": int(r["반복 시청"]) - both}
+        left = 0.0
+        for name, count in parts.items():
+            width = 100 * count / n
+            ax.barh(i, width, left=left, height=0.56, color=VIEWING[name], edgecolor=SURFACE, linewidth=2)
+            left += width
+        lo, hi = ci(r["95%CI"])
+        ax.errorbar(left, i, xerr=[[left - lo], [hi - left]], fmt="none", ecolor=INK, elinewidth=1.5,
+                    capsize=5, capthick=1.5, zorder=3)
+        ax.text(hi + 0.2, i, f"{r['비율(%)']}%", va="center", fontsize=10, color=INK)
+    ax.set_yticks(range(len(rows)), [f"{names[r['영상']]}  (n={int(r['이벤트 제외 후']):,})" for r in rows])
+    ax.axhline(0.5, color=BASELINE, lw=1)
+    ax.set_xlim(0, 12)
+    ax.set_xlabel("댓글 비율 (%)")
+    ax.grid(axis="y", visible=False)
+    ax.legend(handles=[plt.Rectangle((0, 0), 1, 1, color=c, label=n) for n, c in VIEWING.items()],
+              loc="upper center", bbox_to_anchor=(0.5, -0.16), ncol=3)
+    finish(fig, ax, "광고 영상별 의도적·반복 시청 표현 비율",
+           "막대: 유형별 구성, 막대 끝 선: 합계의 95% 신뢰구간",
+           "이벤트 참여 댓글 제외, gpt-6.2-sol zero-shot 분류",
+           "08_h4_ad_viewing.png")
+
+
 def main():
     family = use_project_font()
     style()
     print(f"글꼴: {family} ({FONT_DIR.relative_to(ROOT)})")
     print("그래프 저장:")
     for make in (fig_weekly, fig_h1_by_video, fig_h1_by_type, fig_h2_patterns,
-                 fig_h3_before_after, fig_h4_woni, fig_sentiment):
+                 fig_h3_before_after, fig_h4_woni, fig_sentiment, fig_ad_viewing):
         make()
 
 

@@ -131,7 +131,7 @@ CNT3054 W7 실습(`week07/lab.py`)의 zero-shot 방식을 유튜브 댓글에 �
 
 ### 시각화 (`visualization/`)
 
-`results/`의 CSV를 읽어 발표용 그래프 7장을 `results/visualization/`에 저장합니다.
+`results/`의 CSV를 읽어 발표용 그래프 8장을 `results/visualization/`에 저장합니다.
 
 | 파일 | 내용 |
 |---|---|
@@ -142,6 +142,7 @@ CNT3054 W7 실습(`week07/lab.py`)의 zero-shot 방식을 유튜브 댓글에 �
 | [`05_h3_before_after.png`](results/visualization/05_h3_before_after.png) | H3 바이럴 전후 비율비 (B2+B3+B5, 기준일 2026-05-02) |
 | [`06_h4_woni_mentions.png`](results/visualization/06_h4_woni_mentions.png) | H4 영상별 원이 언급 비율 |
 | [`07_sentiment_by_video.png`](results/visualization/07_sentiment_by_video.png) | 영상별 감성 분포 |
+| [`08_h4_ad_viewing.png`](results/visualization/08_h4_ad_viewing.png) | H4 보강: 광고 영상별 의도적·반복 시청 표현 비율 (이벤트 참여 댓글 제외) |
 
 - 글꼴: 시스템 글꼴 대신 `visualization/fonts/`의 Noto Sans KR(Regular·Bold)만 사용합니다.
   같은 이름의 글꼴이 설치돼 있어도 프로젝트 파일이 선택되도록 강제하고, 실행할 때 확인합니다.
@@ -163,6 +164,8 @@ CNT3054 W7 실습(`week07/lab.py`)의 zero-shot 방식을 유튜브 댓글에 �
 ![H4 영상별 원이 언급 비율](results/visualization/06_h4_woni_mentions.png)
 
 ![영상별 감성 분포](results/visualization/07_sentiment_by_video.png)
+
+![광고 영상별 의도적·반복 시청 표현 비율](results/visualization/08_h4_ad_viewing.png)
 
 ## 파일 구성
 
