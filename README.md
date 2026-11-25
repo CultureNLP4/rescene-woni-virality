@@ -65,6 +65,11 @@ python sentiment_analysis.py smoke              # 1건 연결 점검
 python sentiment_analysis.py run                # 기본 범위를 20개 묶음·동시 10요청으로 분류, 중단돼도 이어서 처리
 python sentiment_analysis.py summarize          # → results/sentiment_*.csv
 
+# 4-1. 광고 시청 표현 분류 (H4 보강, C 영상: 의도적 시청·반복 시청·이벤트 참여)
+python sentiment_analysis.py ad-test --n 50     # 시험 분류 → data/ad_viewing/test_sample.csv
+python sentiment_analysis.py ad-run             # C 영상 전체 댓글, 중단돼도 이어서 처리
+python sentiment_analysis.py ad-summarize       # → results/h4_viewing_*.csv
+
 # 5. H3 바이럴 전후 비교 (감정 결과가 있으면 감성 항목도 포함)
 python rescene_analysis.py h3                               # 기준일 2026-05-02, 전체 기간
 python rescene_analysis.py h3 --window 90                   # 기준일 앞뒤 90일만
@@ -166,7 +171,7 @@ CNT3054 W7 실습(`week07/lab.py`)의 zero-shot 방식을 유튜브 댓글에 �
 | `collect_comments.py` | 유튜브 최상위 댓글 수집 |
 | `preprocess.py` | 전처리 (`data/raw` → `data/processed`) |
 | `rescene_analysis.py` | 공통 정의(정규식·로딩)와 분석 전체: 탐색 분석(`explore`), 가설 검증(`h1`–`h4`), 결과는 `results/` |
-| `sentiment_analysis.py` | LLM zero-shot 감정분류, 원응답은 `data/sentiment/llm_raw.jsonl` |
+| `sentiment_analysis.py` | LLM zero-shot 분류: 감정분류(원응답 `data/sentiment/llm_raw.jsonl`)와 광고 시청 표현 분류(원응답 `data/ad_viewing/llm_raw.jsonl`) |
 | `visualization/` | 그래프 생성 코드(`make_figures.py`)와 글꼴, 결과는 `results/visualization/` |
 | `csv_to_xlsx.py` | 수집한 `comments.csv`를 엑셀로 변환 |
 | `upload_supabase.py`, `setup_tables.sql` | 수업용 Supabase `lab_*` 테이블 업로드 (분석에는 사용 안 함) |

@@ -59,6 +59,16 @@
 - 분류 모델은 gpt-6.2-sol이며 zero-shot 방식이다. 사람이 검증한 라벨은 없다.
 - 원본 응답 로그는 `data/sentiment/llm_raw.jsonl`에 있다.
 
+## 광고 시청 표현 분류 (`sentiment_analysis.py ad-summarize`)
+
+| 파일 | 내용 |
+|---|---|
+| `h4_viewing_by_video.csv` | C 영상별 의도적 시청·반복 시청 표현 비율 (이벤트 참여 댓글 제외), 해당 댓글 중 원이·리센느 언급 비율 |
+| `h4_viewing_review.csv` | 의도적·반복 시청으로 분류된 댓글 전체. `검토(O/X)` 열은 수동 검토용으로 비어 있음 |
+
+- C 영상 전체 댓글을 분류한 뒤(`ad-run`) 생성된다. 시험 분류 결과는 `data/ad_viewing/test_sample.csv`에 있다.
+- 이벤트 참여 판단은 LLM의 event 항목과 H4의 이벤트 정규식 중 하나라도 해당하면 제외한다.
+
 ## 그래프 (`visualization/make_figures.py`)
 
 `visualization/` 폴더의 PNG 7개는 위 CSV로 그린 발표용 그래프다.
@@ -84,5 +94,6 @@ python rescene_analysis.py h3 --window 90                         # 앞뒤 90일
 python rescene_analysis.py h3 --viral-date 2026-05-22             # 다른 기준일
 python rescene_analysis.py h3 --viral-date 2026-05-22 --window 90
 python sentiment_analysis.py summarize                  # LLM 재호출 없이 로그에서 집계
+python sentiment_analysis.py ad-summarize               # 광고 시청 표현 집계
 python visualization/make_figures.py
 ```
