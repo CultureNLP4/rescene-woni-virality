@@ -8,9 +8,10 @@
 같은 이름의 글꼴이 시스템에 있어도 프로젝트 파일이 선택되도록 강제하고, 실행 시 검사한다.
 
 먼저 분석 스크립트로 아래 CSV를 만들어 둔다.
-    h1_analysis.py → h1_by_video.csv, h1_by_type.csv
-    h2_h4_analysis.py → h2_patterns.csv, h4_mentions.csv
-    h3_analysis.py → h3_weekly_counts.csv, h3_before_after_20260502.csv
+    rescene_analysis.py h1 → h1_by_video.csv, h1_by_type.csv
+    rescene_analysis.py h2 → h2_patterns.csv
+    rescene_analysis.py h3 → h3_weekly_counts.csv, h3_before_after_20260502.csv
+    rescene_analysis.py h4 → h4_mentions.csv
     sentiment_analysis.py summarize → sentiment_by_video.csv
 """
 import csv

@@ -10,7 +10,7 @@
   - collect_comments.py 출력: video_id, comment_id, author_hash, text_raw, ...
   - 조원 수집 도구 출력:      comment_id, video_id, ..., comment_text, ...
 출력은 항상 아래 STANDARD_COLUMNS 10개 열이다.
-  - text_clean: 한글 완성형·영문·숫자만 남긴 정제문 (rescene_analysis.py 입력)
+  - text_clean: 한글 완성형·영문·숫자만 남긴 정제문 (길이·잡음 필터 기준)
   - text_norm:  자모·이모지를 보존한 감정·표현 분석용 정제문 (normalize_text 참고)
 """
 import argparse

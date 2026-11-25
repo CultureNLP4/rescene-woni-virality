@@ -37,8 +37,8 @@
 | 텍스트 열 | 내용 | 예시 (`14:54 원이 너무 귀엽다ㅠㅠㅠㅠ ❤❤❤`) | 용도 |
 |---|---|---|---|
 | `text_raw` | 원문 | 그대로 | – |
-| `text_clean` | 한글 완성형·영문·숫자·`.,?!`만 남김 | `14 54 원이 너무 귀엽다` | 키워드 매칭 (`rescene_analysis.py`) |
-| `text_norm` | URL·타임스탬프 삭제, 반복은 2개로 축약, 자모·이모지 보존 | `원이 너무 귀엽다ㅠㅠ ❤❤` | 감정 분석·표현 분석 |
+| `text_clean` | 한글 완성형·영문·숫자·`.,?!`만 남김 | `14 54 원이 너무 귀엽다` | 전처리 필터 기준 |
+| `text_norm` | URL·타임스탬프 삭제, 반복은 2개로 축약, 자모·이모지 보존 | `원이 너무 귀엽다ㅠㅠ ❤❤` | 키워드 매칭·감정 분석 |
 
 ## 파이프라인
 
@@ -54,10 +54,11 @@ python preprocess.py B4 C1      # 일부만
 python preprocess.py --add-norm # 기존 결과에 text_norm 열만 추가·갱신 (행은 그대로)
 
 # 3. 분석 (표준 라이브러리만 사용)
-python rescene_analysis.py data/processed
-python rescene_analysis.py data/processed --sample team_sample.csv   # 라벨링용 표본 생성
-python h1_analysis.py           # H1 검증 → results/h1_*.csv
-python h2_h4_analysis.py        # H2·H4 검증 → results/h2_*.csv, h4_*.csv
+python rescene_analysis.py explore                          # 탐색 분석 (작성자 선후, 월별 추이, 특징 어휘)
+python rescene_analysis.py explore --sample team_sample.csv   # 라벨링용 표본 생성
+python rescene_analysis.py h1                               # H1 검증 → results/h1_*.csv
+python rescene_analysis.py h2                               # H2 검증 → results/h2_*.csv
+python rescene_analysis.py h4                               # H4 검증 → results/h4_*.csv
 
 # 4. 감정분석 (LLM zero-shot, .env에 LLM_BASE_URL·LLM_API_KEY·LLM_MODEL 필요)
 python sentiment_analysis.py smoke              # 1건 연결 점검
@@ -65,9 +66,9 @@ python sentiment_analysis.py run                # 기본 범위를 20개 묶음�
 python sentiment_analysis.py summarize          # → results/sentiment_*.csv
 
 # 5. H3 바이럴 전후 비교 (감정 결과가 있으면 감성 항목도 포함)
-python h3_analysis.py                           # 기준일 2026-05-02, 전체 기간
-python h3_analysis.py --window 90               # 기준일 앞뒤 90일만
-python h3_analysis.py --viral-date 2026-05-22   # 민감도 분석: 2차 급증일 기준
+python rescene_analysis.py h3                               # 기준일 2026-05-02, 전체 기간
+python rescene_analysis.py h3 --window 90                   # 기준일 앞뒤 90일만
+python rescene_analysis.py h3 --viral-date 2026-05-22       # 민감도 분석: 2차 급증일 기준
 
 # 6. 시각화 (matplotlib 필요) → results/visualization/*.png
 python visualization/make_figures.py
@@ -92,7 +93,7 @@ CNT3054 W7 실습(`week07/lab.py`)의 zero-shot 방식을 유튜브 댓글에 �
 - temperature 0, 프롬프트 전문(한 건용·묶음용)과 모델 ID는 `data/sentiment/run_metadata.json`에 기록
 - 한계: 분류 결과는 사람 판단으로 정확도를 검증하지 않았습니다.
 
-### 바이럴 전후 비교 (`h3_analysis.py`)
+### 바이럴 전후 비교 (`rescene_analysis.py h3`)
 
 - 대상: 바이럴 이전에 공개된 음악 콘텐츠 B2(LOVE ATTACK)·B3(Bloom)·B5(YoYo). B1·B4는 바이럴 이후 공개라 제외
 - 기준일 2026-05-02 (KST): A4(거제 야호가 처음 나온 영상)의 일별 댓글이 3건에서 19건으로 급증하고 B2 댓글이 뒤따라 늘어난 날.
@@ -113,12 +114,12 @@ CNT3054 W7 실습(`week07/lab.py`)의 zero-shot 방식을 유튜브 댓글에 �
 7. 정치 키워드 포함, 같은 글자 5회 이상 반복, 한글·영문 없는 댓글 제거
 8. `text_raw`에서 `text_norm` 생성 (행 수에는 영향 없음)
 
-### 분석 내용 (`rescene_analysis.py`)
+### 탐색 분석 (`rescene_analysis.py explore`)
 
 - **작성자 선후 관계**: A와 B 모두에 댓글을 단 작성자가 어느 쪽에 먼저 댓글을 달았는지
 - **H1**: "원이/리센느 처음 봤다" 류의 첫 발견 댓글
 - **H2**: A를 먼저 본 작성자가 B에 남긴 유입 경로 언급 ("원이 때문에 …")
-- **H3**: B2·B3·B5의 2026-04 ~ 08 월별 원이·그룹·음악 언급 추이 (탐색용, 검증은 `h3_analysis.py`)
+- **H3**: B2·B3·B5의 2026-04 ~ 08 월별 원이·그룹·음악 언급 추이 (탐색용, 검증은 `rescene_analysis.py h3`)
 - **H4**: C(광고) 댓글의 이름 언급 비율
 - **특징 어휘**: B 댓글에서 A 먼저 본 집단과 B 먼저 본 집단의 특징 어휘 비교
 - `--sample`: 영상·후보 여부로 층화한 수작업 라벨링용 표본 (seed 3054)
@@ -164,10 +165,7 @@ CNT3054 W7 실습(`week07/lab.py`)의 zero-shot 방식을 유튜브 댓글에 �
 |---|---|
 | `collect_comments.py` | 유튜브 최상위 댓글 수집 |
 | `preprocess.py` | 전처리 (`data/raw` → `data/processed`) |
-| `rescene_analysis.py` | 가설 탐색 분석 (작성자 선후 관계, H1–H4 건수, 특징 어휘, 라벨링 표본) |
-| `h1_analysis.py` | H1(신규 이용자 표현 7유형 비율, A vs B 검정) 검증, 결과는 `results/` |
-| `h2_h4_analysis.py` | H2(관심 확산 패턴)·H4(광고 콘텐츠 언급 비율) 검증, 결과는 `results/` |
-| `h3_analysis.py` | H3(바이럴 전후 B2·B3·B5 반응 비교) 검증, 결과는 `results/` |
+| `rescene_analysis.py` | 공통 정의(정규식·로딩)와 분석 전체: 탐색 분석(`explore`), 가설 검증(`h1`–`h4`), 결과는 `results/` |
 | `sentiment_analysis.py` | LLM zero-shot 감정분류, 원응답은 `data/sentiment/llm_raw.jsonl` |
 | `visualization/` | 그래프 생성 코드(`make_figures.py`)와 글꼴, 결과는 `results/visualization/` |
 | `csv_to_xlsx.py` | 수집한 `comments.csv`를 엑셀로 변환 |
